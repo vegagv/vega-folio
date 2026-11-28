@@ -1,0 +1,736 @@
+// Shared content + rendering for the portfolio pages.
+// Edit the data below to update copy across every page.
+
+const CONTACT = {
+  // TODO: replace with your real contact details.
+  email: "hello@example.com",
+  linkedin: "https://www.linkedin.com/",
+};
+
+// The three "Snapshot" projects shown on the home page (in this order).
+const PROJECTS = [
+  { slug: "brand-identity", brand: "coca-cola", capability: "Brand & Identity" },
+  { slug: "ux-ui", brand: "lg", capability: "UX / UI" },
+  { slug: "campaign", brand: "dove", capability: "Campaign" },
+];
+
+// Brand collections: rows on Home / project pages, cards on Brand Collections, columns on collection pages.
+// `industry` is the tag on the Brand Collections cards.
+const BRANDS = [
+  { slug: "kumho", name: "Kumho", industry: "Automotive", meta: "Brand and Responsive web · Automotive", status: "Locked" },
+  { slug: "lg", name: "LG", industry: "Home & Media", meta: "Electronics · [N] pieces", status: "Locked" },
+  { slug: "dove", name: "Dove", industry: "Beauty", meta: "Personal care · [N] pieces", status: "Locked" },
+  { slug: "coca-cola", name: "Coca-Cola", industry: "Food & Beverage", meta: "Internal communications · [N] pieces", status: "Locked" },
+  // Hidden for now; uncomment to bring vitaminwater back everywhere.
+  // { slug: "vitaminwater", name: "vitaminwater", industry: "Food & Beverage", meta: "Package design · [N] pieces", status: "Locked" },
+];
+
+// Password gate for "Locked" collections.
+// The password itself is never stored here, only its SHA-256 hash. To change it, run:
+//   printf '%s' 'your-new-password' | shasum -a 256
+// and paste the hex string below. One password unlocks every collection.
+const ACCESS = {
+  passwordHash: "6f281157ab246f0e1f35db82165d3448ee1e39077ab0d720fca7dddf014249d6",
+  storageKey: "gv-unlocked",
+};
+
+const brandBySlug = (slug) => BRANDS.find((b) => b.slug === slug);
+const isLocked = (b) => b && b.status === "Locked";
+// Unlocking is remembered in this browser (all tabs, later visits) until its site data is cleared.
+const isUnlocked = () => { try { return localStorage.getItem(ACCESS.storageKey) === "1"; } catch (e) { return false; } };
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+let gate; // the <dialog>, built once
+
+function buildGate() {
+  gate = document.createElement("dialog");
+  gate.className = "gate";
+  gate.setAttribute("aria-labelledby", "gate-title");
+  gate.innerHTML = `
+    <form class="gate__form" method="dialog" novalidate>
+      <span class="eyebrow">Locked collection</span>
+      <h2 class="gate__title" id="gate-title"></h2>
+      <p class="gate__body">This work is under NDA. Enter the password to view it, or say hello to request access.</p>
+      <label class="gate__label" for="gate-pw">Password</label>
+      <input class="gate__input" id="gate-pw" name="password" type="password" autocomplete="current-password" required />
+      <p class="gate__error" role="alert" hidden>That password didn’t work. Try again.</p>
+      <div class="btn-row">
+        <button class="btn btn--solid" type="submit">Unlock</button>
+        <button class="btn" type="button" data-gate-cancel>Cancel</button>
+      </div>
+      <a class="gate__request" data-contact="email" href="mailto:${esc(CONTACT.email)}">Request access →</a>
+    </form>`;
+  document.body.appendChild(gate);
+  return gate;
+}
+
+// Opens the gate. Resolves true once the right password is entered, false if cancelled.
+function openGate(brand) {
+  if (!gate) buildGate();
+  const form = gate.querySelector("form");
+  const input = gate.querySelector("#gate-pw");
+  const error = gate.querySelector(".gate__error");
+  gate.querySelector(".gate__title").textContent = brand ? brand.name : "Collection";
+  error.hidden = true;
+  input.value = "";
+  input.removeAttribute("aria-invalid");
+
+  return new Promise((resolve) => {
+    const finish = (ok) => {
+      form.removeEventListener("submit", onSubmit);
+      gate.removeEventListener("cancel", onCancel);
+      cancelBtn.removeEventListener("click", onCancel);
+      if (gate.open) gate.close();
+      resolve(ok);
+    };
+    const onSubmit = async (e) => {
+      e.preventDefault();
+      if ((await sha256(input.value)) === ACCESS.passwordHash) {
+        try { localStorage.setItem(ACCESS.storageKey, "1"); } catch (e) {}
+        finish(true);
+      } else {
+        error.hidden = false;
+        input.setAttribute("aria-invalid", "true");
+        input.select();
+      }
+    };
+    const onCancel = (e) => {
+      e.preventDefault();
+      finish(false);
+    };
+    const cancelBtn = gate.querySelector("[data-gate-cancel]");
+    form.addEventListener("submit", onSubmit);
+    gate.addEventListener("cancel", onCancel);
+    cancelBtn.addEventListener("click", onCancel);
+    gate.showModal();
+    input.focus();
+  });
+}
+
+// Intercept clicks on links to locked collections.
+function wireLockedLinks() {
+  document.addEventListener("click", async (e) => {
+    const link = e.target.closest("a[data-brand]");
+    if (!link || isUnlocked()) return;
+    const brand = brandBySlug(link.dataset.brand);
+    if (!isLocked(brand)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab: the page itself gates
+    e.preventDefault();
+    if (await openGate(brand)) location.href = link.href;
+  });
+}
+
+// After unlocking, show "Unlocked" instead of the lock.
+function statusFor(b) {
+  if (!b.status) return "";
+  if (isLocked(b) && isUnlocked()) return `<div class="status">Unlocked</div>`;
+  return `<div class="status">${isLocked(b) ? '<img src="assets/icon-lock.svg" width="20" height="20" alt="" />' : ""}${esc(b.status)}</div>`;
+}
+const param = (key) => new URLSearchParams(location.search).get(key);
+
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function brandInner(b) {
+  return `
+    <div class="brand-row__brand">
+      <div class="placeholder brand-logo" aria-hidden="true">Logo</div>
+      <div class="brand-text">
+        <h3 class="brand-text__name">${esc(b.name)}</h3>
+        <p class="brand-text__meta">${esc(b.meta)}</p>
+      </div>
+    </div>
+    ${statusFor(b)}`;
+}
+
+function renderBrandRows(el) {
+  el.innerHTML = BRANDS.map(
+    (b) => `<a class="brand-row" data-brand="${b.slug}" href="collection.html?brand=${b.slug}">${brandInner(b)}</a>`
+  ).join("");
+}
+
+function renderBrandCols(el, current) {
+  el.innerHTML = BRANDS.map(
+    (b) =>
+      `<a class="brand-col" data-brand="${b.slug}" href="collection.html?brand=${b.slug}"${b.slug === current ? ' aria-current="page"' : ""}>${brandInner(b)}</a>`
+  ).join("");
+}
+
+// Brand Collections page: one large card per brand.
+function renderBrandCards(el) {
+  el.innerHTML = BRANDS.map(
+    (b) => `
+      <a class="brand-card" data-brand="${b.slug}" href="collection.html?brand=${b.slug}">
+        <span class="tag">${esc(b.industry)}</span>
+        <h2 class="panel__title">${esc(b.name)}</h2>
+        <span class="panel__link">View project →</span>
+      </a>`
+  ).join("");
+}
+
+// "More projects" on a project (page or modal): the other two projects in card order,
+// each named by its card headline. `hrefFor(project)` gives each link's address.
+function renderMoreProjects(el, currentSlug, hrefFor) {
+  const others = PROJECTS.filter((p) => p.slug !== currentSlug);
+  el.innerHTML = `
+    <h2 class="eyebrow">More projects</h2>
+    <div class="more-projects__list">
+      ${others
+        .map(
+          (p) => `
+        <a class="more-project${PROJECTS.indexOf(p) === 1 ? " more-project--alt" : ""}" href="${hrefFor(p)}" data-project="${p.slug}">
+          <span class="tag">${esc(brandBySlug(p.brand).name)}</span>
+          <span class="panel__title">${esc(p.capability)}</span>
+          <span class="panel__link">View project →</span>
+        </a>`
+        )
+        .join("")}
+    </div>`;
+}
+
+function renderPanels(el) {
+  el.innerHTML = PROJECTS.map((p) => {
+    const brand = brandBySlug(p.brand);
+    return `
+      <a class="panel" href="project.html?p=${p.slug}">
+        <span class="tag">${esc(brand.name)}</span>
+        <h2 class="panel__title">${esc(p.capability)}</h2>
+        <span class="panel__link">View project →</span>
+      </a>`;
+  }).join("");
+}
+
+// Fill brand-specific bits of a case-study page (project.html / collection.html).
+function fillCaseStudy(brand, titleSuffix) {
+  if (!brand) return;
+  document.querySelectorAll("[data-brand-name]").forEach((n) => (n.textContent = brand.name));
+  document.title = `${titleSuffix} — Gabe Vega`;
+}
+
+// Mobile burger menu.
+function wireNav() {
+  const nav = document.querySelector(".nav");
+  const toggle = nav && nav.querySelector("[data-nav-toggle]");
+  if (!toggle) return;
+
+  const setOpen = (open) => {
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
+  nav.querySelectorAll(".nav__right a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("is-open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (nav.classList.contains("is-open") && !nav.contains(e.target)) setOpen(false);
+  });
+  matchMedia("(min-width: 721px)").addEventListener("change", (e) => e.matches && setOpen(false));
+}
+
+// Reveal a nav element only once a matching element on the page has scrolled up under the nav.
+// Pages without the anchor show the nav element from the start.
+function revealOnScrollPast(anchorSelector, el, onToggle) {
+  const anchor = document.querySelector(anchorSelector);
+  const header = document.querySelector(".site-header");
+  if (!anchor || !el || !header) return;
+
+  let observer;
+  const observe = () => {
+    if (observer) observer.disconnect();
+    // Treat everything under the floating nav as already "scrolled past".
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        const passed = !entry.isIntersecting && entry.boundingClientRect.bottom <= entry.rootBounds.top;
+        el.classList.toggle("is-visible", passed);
+        if (onToggle) onToggle(passed);
+      },
+      { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` }
+    );
+    observer.observe(anchor);
+  };
+  observe();
+  addEventListener("resize", observe);
+}
+
+function wireNavReveals() {
+  const nav = document.querySelector(".nav");
+  if (!nav) return;
+  // "| Designer + Director" appears after the hero title that already says it.
+  revealOnScrollPast("[data-sub-anchor]", nav.querySelector(".nav__brand-sub"));
+}
+
+// Tablet and mobile: as each project card slides up over the previous one, shrink and dim the one underneath.
+function wireCardStack() {
+  const panels = [...document.querySelectorAll(".panel")];
+  if (panels.length < 2) return;
+  const mobile = matchMedia("(max-width: 960px)"); // stacked on tablet and mobile
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let ticking = false;
+
+  const reset = () => panels.forEach((p) => { p.style.transform = ""; p.style.filter = ""; });
+
+  const update = () => {
+    ticking = false;
+    if (!mobile.matches || reduceMotion.matches) return reset();
+    panels.forEach((card, i) => {
+      const next = panels[i + 1];
+      if (!next) return;
+      const a = card.getBoundingClientRect();
+      const b = next.getBoundingClientRect();
+      // 0 when the next card is a full card-height below, 1 when it fully covers this one.
+      const p = Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height));
+      card.style.transform = p ? `scale(${1 - p * 0.08})` : "";
+      card.style.filter = p ? `brightness(${1 - p * 0.25})` : "";
+    });
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  mobile.addEventListener("change", update);
+  update();
+}
+
+// Mobile: swap "GABE VEGA" and "Designer + Director" in the nav every 6 seconds.
+// The shown one rolls up and out while the other rolls up from below (see .nav__brand in styles.css).
+function wireBrandSwap() {
+  const brand = document.querySelector(".nav__brand");
+  const name = brand && brand.querySelector(".nav__brand-name");
+  const title = brand && brand.querySelector(".nav__brand-title");
+  if (!name || !title) return;
+  const mobile = matchMedia("(max-width: 720px)");
+
+  let shown = name;
+  let waiting = title;
+  const reset = () => {
+    shown = name;
+    waiting = title;
+    name.dataset.state = "in";
+    title.dataset.state = "below";
+  };
+  reset();
+
+  setInterval(() => {
+    if (!mobile.matches || document.hidden) return;
+    const leaving = shown;
+    leaving.dataset.state = "out";
+    waiting.dataset.state = "below";
+    void waiting.offsetWidth; // commit the "below" position before animating in
+    waiting.dataset.state = "in";
+    shown = waiting;
+    waiting = leaving;
+    // Once it has rolled out the top, park it back below, ready for next time.
+    setTimeout(() => { if (leaving !== shown) leaving.dataset.state = "below"; }, 650);
+  }, 6000);
+
+  // Back on a larger screen, always show the name.
+  mobile.addEventListener("change", (e) => !e.matches && reset());
+}
+
+// Card transitions. A card grows in two moves: first sideways to its target width (keeping its height
+// and position), then up and down to its target height, its corners easing to the target's. Its text
+// fades out as soon as it starts to move.
+//  - Brand Collections cards grow to fill the window, then open the collection page.
+//  - "More projects" cards (project page and modal) grow to fill the window, then open that project page.
+//  - Home "Capabilities at glance" cards grow into the project modal (see wireProjectModal).
+const ENTER_MS = 1000; // widen (first half), then grow tall (second half)
+const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+
+// A copy of the card pinned exactly over the original (which is hidden), so it reads as the card
+// itself opening up. It must not carry the page-load fade-in, or it would fade in from nothing.
+function liftCard(card) {
+  const rect = card.getBoundingClientRect();
+  const cs = getComputedStyle(card);
+  const clone = card.cloneNode(true);
+  clone.classList.remove("reveal-item");
+  clone.style.removeProperty("--reveal-delay");
+  clone.classList.add("card-enter");
+  clone.removeAttribute("href");
+  Object.assign(clone.style, {
+    top: `${rect.top}px`,
+    left: `${rect.left}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    borderRadius: cs.borderRadius,
+    background: cs.backgroundColor,
+    transform: "none",
+    filter: "none",
+    animation: "none",
+    opacity: "1",
+  });
+  (card.closest("dialog") || document.body).appendChild(clone);
+  card.style.visibility = "hidden";
+  return { clone, rect, radius: cs.borderRadius, bg: cs.backgroundColor };
+}
+
+// Grow the lifted card to `to` ({top, left, width, height, radius}). Resolves when done.
+function growCard({ clone, rect, radius }, to) {
+  const px = (n) => `${n}px`;
+  [...clone.children].forEach((child) =>
+    child.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ENTER_MS * 0.3, easing: "ease-out", fill: "forwards" })
+  );
+  return clone.animate(
+    [
+      { top: px(rect.top), left: px(rect.left), width: px(rect.width), height: px(rect.height), borderRadius: radius, easing: EASE },
+      { offset: 0.5, top: px(rect.top), left: px(to.left), width: px(to.width), height: px(rect.height), borderRadius: radius, easing: EASE },
+      { top: px(to.top), left: px(to.left), width: px(to.width), height: px(to.height), borderRadius: to.radius },
+    ],
+    { duration: ENTER_MS, fill: "forwards" }
+  ).finished;
+}
+
+// Brand Collections cards and the brand columns at the bottom of collection pages → that collection;
+// "More projects" cards → that project's page
+// (from a project page or from inside the modal).
+function wireCardEnter() {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest("a.brand-card, a.brand-col, a.more-project");
+    // Skip if something else (the password gate) has already taken this click.
+    if (!card || e.defaultPrevented || reduceMotion.matches) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // new tab etc.
+    e.preventDefault();
+
+    const lifted = liftCard(card);
+    growCard(lifted, { top: 0, left: 0, width: innerWidth, height: innerHeight, radius: "0px" });
+    try { sessionStorage.setItem("gv-enter", lifted.bg); } catch (err) {}
+    setTimeout(() => { location.href = card.href; }, ENTER_MS);
+  });
+
+  // Coming back with the Back button can restore the page mid-transition; put it back to normal.
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    document.querySelectorAll(".card-enter").forEach((el) => el.remove());
+    document.querySelectorAll("a.panel, a.brand-card, a.brand-col, a.more-project").forEach((el) => (el.style.visibility = ""));
+  });
+}
+
+// ---------- Project modal (Home) ----------
+// Clicking a "Capabilities at glance" card opens that project in a modal instead of a new page.
+// The case-study content is taken from project.html, so there is one copy of it to edit.
+// The modal has a link (#brand-identity etc.) and the browser's Back button closes it.
+
+let projectDocPromise;
+const loadProjectDoc = () =>
+  (projectDocPromise ||= fetch("project.html")
+    .then((r) => r.text())
+    .then((html) => new DOMParser().parseFromString(html, "text/html")));
+
+// The parts of the project page that go in the modal (no back link, More projects or brand rows;
+// the modal adds its own More projects row).
+const MODAL_SECTIONS = ".cs-title, .details, .cs-hero, .results, .split, .gallery, .reflection";
+
+async function buildProjectContent(project) {
+  const doc = await loadProjectDoc();
+  const frag = document.createDocumentFragment();
+  doc.querySelectorAll(`main > :is(${MODAL_SECTIONS})`).forEach((el) => frag.appendChild(document.importNode(el, true)));
+  const brand = brandBySlug(project.brand);
+  frag.querySelectorAll("[data-brand-name]").forEach((n) => (n.textContent = brand.name));
+  // The title inside the modal is the dialog's label.
+  const h1 = frag.querySelector("h1");
+  if (h1) h1.id = "pm-title";
+  const more = document.createElement("nav");
+  more.className = "more-projects";
+  more.setAttribute("aria-label", "More projects");
+  renderMoreProjects(more, project.slug, (p) => `project.html?p=${p.slug}`);
+  frag.appendChild(more);
+  return frag;
+}
+
+// Where the modal sits: inset from the window edges by the page gutter, at most 1280px wide.
+function modalBox() {
+  const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gutter")) || 40;
+  const width = Math.min(1280, innerWidth - 2 * g);
+  return { top: g, left: (innerWidth - width) / 2, width, height: innerHeight - 2 * g, radius: "32px" };
+}
+
+function wireProjectModal() {
+  const cards = document.querySelectorAll("a.panel");
+  if (!cards.length) return;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "pm";
+  dialog.setAttribute("aria-labelledby", "pm-title");
+  dialog.innerHTML = `
+    <button class="pm__close" type="button" aria-label="Close project">
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+    <div class="pm__body"></div>
+    <div class="pm__cover" aria-hidden="true"></div>`;
+  document.body.appendChild(dialog);
+  const body = dialog.querySelector(".pm__body");
+  const cover = dialog.querySelector(".pm__cover");
+
+  let openCard = null; // the card the modal came from (hidden while open)
+  let closing = false;
+
+  const slugOf = (card) => new URL(card.href).searchParams.get("p");
+  const cardFor = (slug) => [...cards].find((c) => slugOf(c) === slug);
+
+  async function open(card, { animate = true, push = true } = {}) {
+    const project = PROJECTS.find((p) => p.slug === slugOf(card));
+    if (!project || dialog.open) return;
+    openCard = card;
+    const content = buildProjectContent(project);
+    let bg = getComputedStyle(card).backgroundColor;
+
+    if (animate && !reduceMotion.matches) {
+      // Dim the page while the card grows, then hand over to the dialog (its backdrop is the same tint).
+      const shade = document.createElement("div");
+      shade.className = "pm-shade";
+      document.body.appendChild(shade);
+      shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ENTER_MS, easing: "ease", fill: "forwards" });
+      const lifted = liftCard(card);
+      bg = lifted.bg;
+      await growCard(lifted, modalBox());
+      body.replaceChildren(await content);
+      cover.style.background = bg;
+      dialog.showModal();
+      lifted.clone.remove();
+      shade.remove();
+      // The card's colour fades away to reveal the project, which rises gently into place.
+      cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "ease", fill: "forwards" });
+      body.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], {
+        duration: 600, delay: 100, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards",
+      });
+    } else {
+      body.replaceChildren(await content);
+      cover.style.background = "transparent";
+      card.style.visibility = "hidden";
+      dialog.showModal();
+    }
+    dialog.scrollTop = 0;
+    document.documentElement.classList.add("pm-open");
+    if (push) history.pushState({ pm: project.slug }, "", `#${project.slug}`);
+  }
+
+  async function close() {
+    if (!dialog.open || closing) return;
+    closing = true;
+    if (!reduceMotion.matches) {
+      await dialog.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.98)" }], {
+        duration: 250, easing: "ease-in",
+      }).finished;
+    }
+    dialog.close();
+    document.documentElement.classList.remove("pm-open");
+    if (openCard) openCard.style.visibility = "";
+    openCard = null;
+    closing = false;
+    // Opened from a shared link: drop the #project from the address without leaving the page.
+    if (location.hash && !(history.state && history.state.pm)) history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  // Closing from the page (×, Esc, outside click) steps back through history so Back/Forward stay in sync.
+  const requestClose = () => (history.state && history.state.pm ? history.back() : close());
+
+  dialog.querySelector(".pm__close").addEventListener("click", requestClose);
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); requestClose(); });
+  dialog.addEventListener("click", (e) => {
+    if (e.target !== dialog) return; // only clicks on the dimmed area around the modal
+    const r = dialog.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) requestClose();
+  });
+  addEventListener("popstate", () => {
+    const slug = history.state && history.state.pm;
+    if (slug && !dialog.open) {
+      const card = cardFor(slug);
+      if (card) open(card, { animate: false, push: false });
+    } else if (!slug && dialog.open) {
+      close();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest("a.panel");
+    if (!card || e.defaultPrevented) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // new tab → full page
+    e.preventDefault();
+    open(card);
+  });
+
+  // A shared link like index.html#ux-ui opens straight into that project.
+  const linked = cardFor(location.hash.slice(1));
+  if (linked) open(linked, { animate: false, push: false });
+}
+
+// Project page: if we arrived from a card, fade the card colour away and bring the page in.
+function playCardArrival() {
+  const root = document.documentElement;
+  if (!root.classList.contains("is-entering")) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("is-entered")));
+  setTimeout(() => root.classList.remove("is-entering", "is-entered"), 1400);
+}
+
+// Page load: fade the main content in one block at a time, top to bottom.
+const REVEAL_BLOCKS = {
+  home: ".hero__title, .hero .btn-row, .top3 > .tag, .panel, .philosophy__head > *, .column > *, .brands__head, .brand-row",
+  collections: ".brand-card",
+  about: ".rec, .bio > *, .facts__col",
+};
+const REVEAL_STEP = 0.09; // seconds between blocks
+const REVEAL_MAX = 1.4; // blocks far down the page don't wait longer than this
+
+// Returns how long the fade-in lasts (seconds), so the nav's Say Hello can arrive after it.
+function revealPage() {
+  const root = document.documentElement;
+  if (!root.classList.contains("will-reveal")) return 0;
+  let lastDelay = 0;
+  const selector = REVEAL_BLOCKS[document.body.dataset.page];
+  if (selector) {
+    const blocks = [...document.querySelectorAll(selector)]
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        // The hero row (name + cards) reads as one line: left to right, so the name comes first.
+        const band = el.closest(".intro");
+        return { el, r, line: band ? band.getBoundingClientRect().top : r.top };
+      })
+      // Reading order: top to bottom, then left to right on the same line.
+      .sort((a, b) => Math.round(a.line - b.line) || a.r.left - b.r.left || a.r.top - b.r.top);
+    blocks.forEach(({ el }, i) => {
+      const delay = Math.min(i * REVEAL_STEP, REVEAL_MAX);
+      lastDelay = Math.max(lastDelay, delay);
+      el.style.setProperty("--reveal-delay", `${delay}s`);
+      el.classList.add("reveal-item");
+    });
+  }
+  root.classList.add("reveal-ready");
+  return lastDelay + 0.8; // 0.8s = the fade length in .reveal-item
+}
+
+// The nav's "Say Hello" arrives last in the nav, with its squash-and-stretch entrance.
+// It only animates on the first page of a visit (see the <head> script); after that the nav is static.
+function showNavCta(afterSeconds) {
+  const nav = document.querySelector(".nav");
+  const cta = nav && nav.querySelector(".nav__cta");
+  if (!cta) return;
+  const show = () => {
+    cta.classList.add("is-visible");
+    nav.classList.add("has-cta");
+  };
+  // The inline script in <head> decides whether this is the first page of the visit.
+  if (document.documentElement.classList.contains("nav-seen")) return show();
+  setTimeout(show, afterSeconds * 1000);
+}
+
+// Back button on project pages: go back through history if the visitor came from this site,
+// otherwise follow the link (Home for projects, Brand Collections for collections).
+function wireBackButton() {
+  const back = document.querySelector("[data-back]");
+  if (!back) return;
+  back.addEventListener("click", (e) => {
+    let fromSite = false;
+    try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) {}
+    if (fromSite && history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  });
+}
+
+// Light / dark switch. The initial theme is set by the inline script in each page's <head>.
+function wireThemeSwitch() {
+  const root = document.documentElement;
+  const switches = document.querySelectorAll("[data-theme-toggle]");
+  const sync = () => switches.forEach((s) => s.setAttribute("aria-checked", String(root.dataset.theme === "dark")));
+
+  switches.forEach((s) =>
+    s.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("gv-theme", root.dataset.theme); } catch (e) {}
+      sync();
+    })
+  );
+  sync();
+}
+
+function wireContactLinks() {
+  document.querySelectorAll("[data-contact='email']").forEach((a) => (a.href = `mailto:${CONTACT.email}`));
+  document.querySelectorAll("[data-contact='linkedin']").forEach((a) => {
+    a.href = CONTACT.linkedin;
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  playCardArrival();
+  wireNav();
+  wireBackButton();
+  wireNavReveals();
+  wireBrandSwap();
+  wireThemeSwitch();
+
+  // A locked collection page stays hidden (see .is-gated in styles.css) until the password is entered.
+  if (document.body.dataset.page === "collection") {
+    const brand = brandBySlug(param("brand")) || BRANDS[0];
+    if (isLocked(brand) && !isUnlocked()) {
+      const ok = await openGate(brand);
+      if (!ok) {
+        location.replace("index.html");
+        return;
+      }
+    }
+    document.documentElement.classList.remove("is-gated");
+  }
+
+  wireContactLinks();
+  wireLockedLinks();
+
+  const panels = document.querySelector("[data-panels]");
+  if (panels) {
+    renderPanels(panels);
+    wireCardStack();
+    wireProjectModal();
+  }
+
+  const brandCards = document.querySelector("[data-brand-cards]");
+  if (brandCards) renderBrandCards(brandCards);
+
+  // Must come after wireLockedLinks so a locked card's gate gets the click first.
+  wireCardEnter();
+
+  const rows = document.querySelector("[data-brand-rows]");
+  if (rows) renderBrandRows(rows);
+
+  const page = document.body.dataset.page;
+
+  if (page === "project") {
+    const idx = Math.max(0, PROJECTS.findIndex((p) => p.slug === param("p")));
+    const project = PROJECTS[idx];
+    fillCaseStudy(brandBySlug(project.brand), `${project.capability} · ${brandBySlug(project.brand).name}`);
+
+    const more = document.querySelector("[data-more-projects]");
+    if (more) renderMoreProjects(more, project.slug, (p) => `project.html?p=${p.slug}`);
+  }
+
+  if (page === "collection") {
+    const brand = brandBySlug(param("brand")) || BRANDS[0];
+    fillCaseStudy(brand, `${brand.name} collection`);
+    const cols = document.querySelector("[data-brand-cols]");
+    if (cols) renderBrandCols(cols, brand.slug);
+  }
+
+  revealPage();
+  // Say Hello is the last thing to arrive in the nav: a beat after the nav itself, independent of the
+  // page's fade-in. After a card transition it waits for the card colour (which covers the nav) to clear.
+  showNavCta(document.documentElement.classList.contains("is-entering") ? 1.1 : 0.4);
+});

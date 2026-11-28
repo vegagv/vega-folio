@@ -1,0 +1,1128 @@
+/* Gabe Vega portfolio — built from Figma "wireframe 01" */
+
+:root {
+  --ink: #1a1a1a;
+  --ink-2: #444;
+  --ink-3: #555;
+  --line: #d0d0d0;
+  --line-soft: #e2e2e2;
+  --card-line: #c4c4c4;
+  --tag-line: #9a9a9a;
+  --panel: #dadada;
+  --panel-alt: #c9c9c9;
+  --placeholder: #ececec;
+  --bg: #fff;
+  --on-ink: #fff;          /* text on solid ink buttons */
+  --outline: #000;         /* strong card outlines */
+  --panel-hover: #cfcfcf;
+  --row-hover: #bdbdbd;
+  --row-current: #b3b3b3;
+  --error: var(--error);
+  --glass: rgba(255, 255, 255, 0.8);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --backdrop: rgba(26, 26, 26, 0.55);
+
+  --page-max: 1600px;
+  --gutter: 40px;
+  --gutter-wide: 44px;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --ink: #f2f2f2;
+  --ink-2: #c4c4c4;
+  --ink-3: #a3a3a3;
+  --line: #333;
+  --line-soft: #2a2a2a;
+  --card-line: #3d3d3d;
+  --tag-line: #6b6b6b;
+  --panel: #262626;
+  --panel-alt: #1f1f1f;
+  --placeholder: #1b1b1b;
+  --bg: #121212;
+  --on-ink: #121212;
+  --outline: #e6e6e6;
+  --panel-hover: #2e2e2e;
+  --row-hover: #333;
+  --row-current: #3a3a3a;
+  --error: #ff8a80;
+  --glass: rgba(34, 34, 34, 0.8);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --backdrop: rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
+}
+
+/* The lock icon is drawn in dark ink; flip it for dark mode. */
+:root[data-theme="dark"] .status img { filter: invert(1); }
+
+body { transition: background-color 0.2s, color 0.2s; }
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+/* ---------- Shared bits ---------- */
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.96px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid var(--tag-line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.48px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 22px;
+  border: 1px solid var(--ink);
+  border-radius: 40px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.btn:hover { background: var(--ink); color: var(--on-ink); }
+
+.btn--solid { background: var(--ink); color: var(--on-ink); border-radius: 30px; }
+.btn--solid:hover { opacity: 0.85; }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 25px; align-items: center; }
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--placeholder);
+  border: 1px dashed var(--tag-line);
+  border-radius: 16px;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: center;
+  padding: 8px;
+}
+
+a:focus-visible,
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- Nav ---------- */
+
+/* The header sticks to the top; its padding keeps the nav floating 40px below the edge.
+   The header itself is click-through so only the pill catches the pointer. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 40px var(--gutter);
+  pointer-events: none;
+}
+
+.nav {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 80px;
+  padding: 0 24px 0 40px;
+  border-radius: 60px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+  transition: border-radius 0.2s ease, padding-right 0.35s ease;
+}
+
+.nav__brand {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.36px;
+  white-space: nowrap;
+}
+
+.nav__right { display: flex; align-items: center; gap: 30px; }
+.nav__links { display: flex; align-items: center; gap: 32px; font-size: 15px; font-weight: 500; }
+.nav__links a:hover,
+.nav__links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Burger (mobile only) */
+.nav__burger {
+  display: none;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nav__burger span {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, top 0.2s ease;
+}
+.nav__burger span:first-child { top: 19px; }
+.nav__burger span:last-child { top: 27px; }
+.nav.is-open .nav__burger span:first-child { top: 23px; transform: rotate(45deg); }
+.nav.is-open .nav__burger span:last-child { top: 23px; transform: rotate(-45deg); }
+
+/* Nav "Say Hello": hidden at first, then site.js adds .is-visible a beat after the nav
+   appears, so it's the last thing to arrive in the nav (every page). */
+.nav__cta {
+  overflow: hidden;
+  transition: opacity 0.25s ease, max-width 0.3s ease, padding 0.3s ease, margin 0.3s ease;
+  max-width: 160px;
+}
+.nav--cta-pending .nav__cta:not(.is-visible) {
+  max-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: -30px; /* cancels the gap in .nav__right */
+  border-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* While Say Hello is hidden, "About" sits as far from the right edge as "GABE" sits from the left.
+   When it appears, the pill goes back to its usual 24px right padding. */
+.nav--cta-pending { padding-right: 40px; }
+.nav--cta-pending.has-cta { padding-right: 24px; }
+
+/* Say Hello slides in from the left with horizontal squash and stretch only (no vertical change):
+   it stretches wide while moving, squashes as it lands against its spot, then wobbles to rest. */
+@media (min-width: 721px) {
+  .nav--cta-pending .nav__cta.is-visible {
+    transform-origin: right center;
+    animation: cta-in 0.75s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+  }
+}
+
+@keyframes cta-in {
+  0%   { transform: translateX(-40px) scaleX(0.6); opacity: 0; }
+  35%  { transform: translateX(4px) scaleX(1.18); opacity: 1; }
+  55%  { transform: translateX(0) scaleX(0.86); }
+  72%  { transform: scaleX(1.06); }
+  86%  { transform: scaleX(0.97); }
+  100% { transform: none; }
+}
+
+/* "| Designer + Director": hidden on Home until the hero title has scrolled under the nav,
+   then it's revealed left to right, as if wiped out from behind "GABE VEGA". No bounce. */
+.nav__brand-sub {
+  display: inline-block;
+  vertical-align: top;
+  white-space: pre;
+  overflow: hidden;
+  max-width: 220px;
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transition:
+    max-width 1.1s cubic-bezier(0.65, 0, 0.35, 1),
+    clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 1.1s ease;
+}
+.nav--sub-pending .nav__brand-sub:not(.is-visible) {
+  max-width: 0;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+}
+
+/* Later pages of a visit (html.nav-seen): the nav is static, with Say Hello already in place.
+   (On phones Say Hello lives in the menu and is always shown, so this is desktop only.) */
+@media (min-width: 721px) {
+  .nav-seen .nav--cta-pending { padding-right: 24px; transition: none; }
+  .nav-seen .nav--cta-pending .nav__cta {
+    max-width: 160px;
+    padding: 14px 22px;
+    margin-left: 0;
+    border-width: 1px;
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Light / dark switch: floats over every page, bottom right of the window. */
+.theme-switch {
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.theme-switch:hover { transform: translateY(-2px); }
+.theme-switch__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.theme-switch__track {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.theme-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  transition: transform 0.2s ease;
+}
+.theme-switch__thumb svg { width: 14px; height: 14px; }
+.theme-switch__thumb .icon-moon { display: none; }
+.theme-switch[aria-checked="true"] .theme-switch__thumb { transform: translateX(24px); }
+.theme-switch[aria-checked="true"] .icon-sun { display: none; }
+.theme-switch[aria-checked="true"] .icon-moon { display: block; }
+
+/* ---------- Home: hero + top 3 ---------- */
+
+.home-main {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+  padding: 40px 0;
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 var(--gutter);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 362px;
+  flex-shrink: 0;
+  padding: 0 10px;
+}
+
+.hero__title {
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1.2px;
+}
+
+.top3 {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 0 1 1134px;
+  min-width: 0;
+}
+
+.panels {
+  display: flex;
+  gap: 24px;
+  height: 542px;
+}
+
+.panel {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 40px;
+  background: var(--panel);
+  transition: transform 0.2s ease, background-color 0.2s;
+}
+.panel:nth-child(2) { background: var(--panel-alt); }
+.panel:hover { transform: translateY(-4px); background: var(--panel-hover); }
+
+.panel__title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.32px;
+}
+
+.panel__link { font-size: 15px; font-weight: 600; }
+.panel:hover .panel__link { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Home: philosophy ---------- */
+
+.philosophy {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding: 140px var(--gutter);
+}
+
+.philosophy__head { display: flex; flex-direction: column; gap: 10px; }
+
+.philosophy__title {
+  max-width: 1000px;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.78px;
+}
+
+.columns { display: flex; gap: 24px; align-items: flex-start; }
+
+.column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.column__title { font-size: 24px; font-weight: 600; }
+.column__quote { font-size: 20px; font-weight: 500; line-height: 1.5; }
+.column__body { font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+
+.steps {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  font-weight: 600;
+}
+.step__num { font-size: 13px; color: var(--ink-3); }
+.step__label { font-size: 17px; }
+
+.stats { display: flex; gap: 12px; align-items: stretch; }
+
+.stat {
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.stat--number {
+  width: 233px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.stat__value { font-size: 44px; font-weight: 700; }
+.stat__label { font-size: 15px; color: var(--ink-3); }
+
+.stat--story { flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 700; color: var(--ink-3); }
+
+/* ---------- Brand Collections page ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.work { padding: 88px var(--gutter) 80px; }
+
+/* Two columns of large cards, 748 × 540 at full width (from the "The Work" wireframe). */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.brand-card {
+  aspect-ratio: 748 / 540;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 40px;
+  background: var(--panel);
+  transition: transform 0.2s ease, background-color 0.2s;
+}
+.brand-card:nth-child(2) { background: var(--panel-alt); }
+.brand-card:hover { transform: translateY(-4px); background: var(--panel-hover); }
+.brand-card:hover .panel__link { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 720px) {
+  .work { padding-top: 40px; }
+  .work-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Brand rows (home + project) ---------- */
+
+.brands { display: flex; flex-direction: column; gap: 24px; }
+.brands__head { padding: 0 var(--gutter); }
+
+.brand-rows { display: flex; flex-direction: column; }
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 180px;
+  padding: 24px var(--gutter-wide);
+  background: var(--panel);
+  transition: background-color 0.15s;
+}
+.brand-row:nth-child(even) { background: var(--panel-alt); }
+.brand-row:hover { background: var(--row-hover); }
+
+.brand-row__brand { display: flex; align-items: center; gap: 32px; min-width: 0; }
+
+.brand-logo { width: 140px; height: 72px; flex-shrink: 0; }
+
+.brand-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.brand-text__name { font-size: 40px; font-weight: 700; letter-spacing: -0.4px; }
+.brand-text__meta { font-size: 16px; color: var(--ink-2); }
+
+.status { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.status img { width: 20px; height: 20px; }
+
+/* Collection page: brands as columns */
+.brand-cols { display: flex; }
+
+.brand-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 70px;
+  padding: 84px var(--gutter-wide);
+  background: var(--panel);
+  transition: background-color 0.15s;
+}
+.brand-col:nth-child(even) { background: var(--panel-alt); }
+.brand-col:hover { background: var(--row-hover); }
+.brand-col[aria-current="page"] { background: var(--row-current); }
+
+.brand-col .brand-row__brand { flex-direction: column; align-items: flex-start; justify-content: center; }
+.brand-col .brand-text__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.brand-col .brand-text__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ---------- Case study (project + collection) ---------- */
+
+/* Back button, right under the nav. Its href is the fallback page; site.js uses the
+   browser's history instead when you came from elsewhere on the site. */
+.back-row { padding: 0 var(--gutter-wide); }
+/* Plain text link with an arrow, no container. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0; /* comfortable tap area without a visible box */
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.back-link svg { transition: transform 0.2s ease; }
+.back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.back-link:hover svg { transform: translateX(-3px); }
+.back-row + .cs-title { padding-top: 56px; }
+
+.cs-title {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 96px var(--gutter-wide) 56px;
+}
+
+.cs-title__h1 {
+  max-width: 1100px;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -1.28px;
+}
+
+.cs-title__summary {
+  max-width: 900px;
+  font-size: 22px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.details {
+  display: flex;
+  gap: 24px;
+  padding: 28px var(--gutter-wide);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+}
+.details > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.details dd { margin: 0; font-size: 17px; }
+
+.cs-hero { padding: 56px 0; }
+.cs-hero .placeholder { height: 860px; border-radius: 0; }
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px var(--gutter-wide) 96px;
+}
+
+.tiles { display: flex; gap: 24px; }
+
+.tile {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 32px;
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+}
+.tile__value { font-size: 44px; font-weight: 700; letter-spacing: -0.44px; }
+.tile__label { font-size: 16px; color: var(--ink-3); }
+
+.split {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding: 80px var(--gutter-wide);
+  border-top: 1px solid var(--line);
+}
+
+.split__text {
+  width: 480px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.split__title { font-size: 36px; font-weight: 700; letter-spacing: -0.36px; }
+.split__body { font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.split__media { flex: 1 1 0; min-width: 0; }
+.split__media .placeholder { height: 520px; }
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 80px var(--gutter-wide);
+  border-top: 1px solid var(--line);
+}
+.gallery__grid { display: flex; gap: 24px; }
+.gallery__grid .placeholder { flex: 1 1 0; min-width: 0; height: 480px; }
+
+.reflection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 80px var(--gutter-wide);
+  border-top: 1px solid var(--line);
+}
+.reflection p:last-child { max-width: 900px; font-size: 24px; line-height: 1.5; }
+
+/* "More projects": the other two "Capabilities at glance" projects, named by their card headline. */
+.more-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 56px var(--gutter-wide);
+  border-top: 1px solid var(--line);
+}
+.more-projects__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+/* Each one is a small version of its home page card (same colour), and grows into its page when clicked. */
+.more-project {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 32px;
+  background: var(--panel);
+  transition: transform 0.2s ease, background-color 0.2s;
+}
+.more-project--alt { background: var(--panel-alt); }
+.more-project:hover { transform: translateY(-4px); background: var(--panel-hover); }
+.more-project:hover .panel__link { text-decoration: underline; text-underline-offset: 3px; }
+
+.cs-brands { padding-top: 24px; padding-bottom: 0; }
+
+/* ---------- About ---------- */
+
+.about {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 0 var(--gutter) 40px;
+}
+
+.recs {
+  width: 362px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rec {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 40px;
+  border: 1px solid var(--outline);
+  border-radius: 32px;
+  margin: 0;
+}
+.rec blockquote {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.36px;
+}
+.rec figcaption { display: flex; align-items: center; gap: 16px; }
+.rec .placeholder { width: 56px; height: 56px; border-radius: 999px; padding: 0; flex-shrink: 0; }
+.rec__name { font-size: 17px; font-weight: 600; }
+.rec__title { font-size: 15px; color: var(--ink-3); margin-top: 2px; }
+
+.about__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 40px 0; }
+
+.bio { display: flex; flex-direction: column; gap: 24px; }
+.bio__title { font-size: 64px; font-weight: 700; letter-spacing: -1.28px; line-height: 1.1; }
+.bio__quote { font-size: 20px; font-weight: 500; line-height: 1.5; }
+.bio__body { font-size: 18px; line-height: 1.65; color: var(--ink-2); }
+
+.facts {
+  display: flex;
+  gap: 48px;
+  padding: 72px var(--gutter-wide);
+  border-top: 1px solid var(--line);
+}
+.facts__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.facts ul { list-style: none; margin: 0; padding: 0; }
+.facts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 17px;
+}
+.facts li span { font-size: 15px; color: var(--ink-3); white-space: nowrap; }
+
+/* ---------- Password gate ---------- */
+
+.is-gated main { visibility: hidden; }
+
+.gate {
+  width: min(480px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--outline);
+  border-radius: 32px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.gate::backdrop { background: var(--backdrop); }
+
+.gate__form { display: flex; flex-direction: column; gap: 16px; padding: 40px; }
+.gate__title { font-size: 36px; font-weight: 700; letter-spacing: -0.36px; }
+.gate__body { font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.gate__label { font-size: 15px; font-weight: 600; margin-top: 8px; }
+
+.gate__input {
+  font: inherit;
+  font-size: 17px;
+  padding: 14px 22px;
+  border: 1px solid var(--ink);
+  border-radius: 40px;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+}
+.gate__input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gate__input[aria-invalid="true"] { border-color: var(--error); }
+
+.gate__error { font-size: 15px; color: var(--error); }
+.gate .btn-row { margin-top: 8px; gap: 16px; }
+.gate button { font-family: inherit; cursor: pointer; background: none; }
+.gate .btn--solid { background: var(--ink); }
+.gate__request { font-size: 15px; font-weight: 600; align-self: flex-start; }
+.gate__request:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .gate__form { padding: 28px; }
+  .gate__title { font-size: 28px; }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1280px) {
+  .intro { flex-direction: column; align-items: stretch; gap: 56px; }
+  .hero { width: auto; padding: 0; }
+  .top3 { flex-basis: auto; }
+  .columns { flex-direction: column; gap: 56px; }
+  .column { width: 100%; }
+  .about { flex-direction: column-reverse; }
+  .recs { width: 100%; flex-direction: row; }
+  .rec { flex: 1 1 0; min-width: 0; }
+  .rec blockquote { font-size: 26px; }
+  .brand-cols { flex-wrap: wrap; }
+  .brand-col { flex: 1 1 40%; padding: 48px var(--gutter-wide); gap: 40px; } /* 4 brands → 2 × 2 */
+}
+
+@media (max-width: 960px) {
+  :root { --gutter: 24px; --gutter-wide: 24px; }
+  .site-header { padding: 24px var(--gutter); }
+  .nav__brand-sub { display: none; }
+  .panels { flex-direction: column; height: auto; }
+  .panel { min-height: 320px; }
+  .philosophy { padding: 80px var(--gutter); }
+  .philosophy__title { font-size: 40px; }
+  .steps { flex-wrap: wrap; }
+  .step { flex: 1 1 140px; }
+  .cs-title { padding-top: 56px; }
+  .cs-title__h1, .bio__title { font-size: 44px; }
+  .details { flex-wrap: wrap; }
+  .details > div { flex: 1 1 40%; }
+  .cs-hero .placeholder { height: 56vw; }
+  .tiles, .gallery__grid { flex-direction: column; }
+  .gallery__grid .placeholder { flex: none; height: 360px; }
+  .split, .split--reverse { flex-direction: column; align-items: stretch; gap: 32px; padding: 56px var(--gutter-wide); }
+  .split--reverse .split__media { order: 2; }
+  .split__text { width: auto; }
+  .split__media .placeholder { height: 360px; }
+  .recs { flex-direction: column; }
+  .facts { flex-direction: column; gap: 40px; padding: 48px 0; }
+}
+
+@media (max-width: 640px) {
+  .hero__title { font-size: 44px; }
+  .philosophy__title { font-size: 32px; }
+  .stats { flex-direction: column; }
+  .stat--number { width: auto; }
+  .brand-row { min-height: 140px; flex-wrap: wrap; }
+  .brand-row__brand { gap: 20px; }
+  .brand-logo { width: 96px; height: 56px; }
+  .brand-text__name { font-size: 30px; }
+  .brand-col { flex-basis: 100%; }
+  .cs-title__h1, .bio__title { font-size: 34px; }
+  .cs-title__summary { font-size: 18px; }
+  .tile__value { font-size: 34px; }
+  .split__title { font-size: 28px; }
+  .more-projects__list { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* Stacked cards (tablet and mobile): each card sticks just under the nav, a little lower than the last
+   so its edge peeks out, and the next card slides up over it. site.js shrinks and dims the covered card.
+   Tablet (721–960px): square cards. Mobile (≤720px): the desktop shape, 362 × 542. */
+@media (max-width: 960px) {
+  .panels { gap: 24px; }
+  .panel {
+    --stick: 128px; /* header height here: 24px padding + 80px nav + 24px */
+    position: sticky;
+    top: calc(var(--stick) + var(--i, 0) * 14px);
+    flex: none; /* the desktop flex sizing would otherwise override the aspect ratio */
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    transform-origin: top center;
+    transition: background-color 0.2s;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+    will-change: transform;
+  }
+  .panel:nth-child(1) { --i: 0; box-shadow: none; }
+  .panel:nth-child(2) { --i: 1; }
+  .panel:nth-child(3) { --i: 2; }
+  .panel:hover { transform: none; }
+}
+
+@media (max-width: 720px) {
+  .panel {
+    --stick: 112px; /* 24px padding + 64px nav + 24px */
+    aspect-ratio: 362 / 542;
+  }
+}
+
+/* Mobile brand: "GABE VEGA" and "Designer + Director" share one spot and trade places every
+   6 seconds. The outgoing one rises and fades out as the incoming one rises in from below and fades in,
+   clipped to the line so it reads like a roll. site.js moves each through data-state: below → in → out. */
+.nav__brand-title { display: none; }
+
+@media (max-width: 720px) {
+  .nav__brand { display: grid; overflow: hidden; }
+  .nav__brand-name,
+  .nav__brand-title {
+    grid-area: 1 / 1;
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .nav__brand-title { display: block; opacity: 0; transform: translateY(100%); }
+
+  .nav__brand [data-state="in"] { opacity: 1; transform: none; }
+  .nav__brand [data-state="out"] { opacity: 0; transform: translateY(-100%); }
+  .nav__brand [data-state="below"] { opacity: 0; transform: translateY(100%); transition: none; }
+}
+
+/* Desktop: the menu wrapper is layout-neutral. */
+.nav__menu { display: contents; }
+
+/* Mobile nav: links collapse into a burger. Opening stretches the pill down (grid rows 0fr → 1fr),
+   then the links and Say Hello fade in one at a time, top to bottom. */
+@media (max-width: 720px) {
+  .nav,
+  .nav--cta-pending,
+  .nav--cta-pending.has-cta {
+    min-height: 64px;
+    padding: 8px 8px 8px 24px;
+    gap: 0;
+    border-radius: 32px; /* fixed: a 64px-tall pill is fully round at 32px, so nothing animates on open */
+    transition: none;
+  }
+  .nav__brand { font-size: 16px; }
+  .nav__burger { display: block; }
+
+  .nav__right {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-rows: 0fr;
+    align-items: stretch; /* desktop centers this row; here the list must fill (and be clipped by) the opening */
+    gap: 0;
+    visibility: hidden;
+    transition: grid-template-rows 0.45s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s linear 0.45s;
+  }
+  .nav.is-open .nav__right {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 0.5s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s;
+  }
+
+  .nav__menu {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .nav__links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 8px 16px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+  }
+  .nav__links a { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .nav__links a[aria-current="page"] { text-decoration: none; }
+  .nav__links a[aria-current="page"]::after { content: " •"; }
+
+  .theme-switch { right: 16px; bottom: 16px; }
+
+  .nav .btn--solid { justify-content: center; padding: 16px 22px; font-size: 16px; margin: 4px 16px 16px 0; max-width: none; }
+  /* Inside the mobile menu, Say Hello is always offered. */
+  .nav--cta-pending .nav__cta:not(.is-visible) { max-width: none; padding: 16px 22px; margin: 4px 16px 16px 0; pointer-events: auto; }
+
+  /* Staggered reveal: each item fades in where it sits, inside the menu, after the one above it. */
+  .nav .nav__menu .nav__links a,
+  .nav .nav__menu .nav__cta {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .nav.is-open .nav__menu .nav__links a,
+  .nav.is-open .nav__menu .nav__cta {
+    opacity: 1;
+    transition: opacity 0.4s ease;
+  }
+  .nav.is-open .nav__menu .nav__links a:nth-child(1) { transition-delay: 0.15s; }
+  .nav.is-open .nav__menu .nav__links a:nth-child(2) { transition-delay: 0.25s; }
+  .nav.is-open .nav__menu .nav__cta { transition-delay: 0.35s; }
+}
+
+/* ---------- Project modal (Home "Capabilities at glance" cards) ---------- */
+
+/* Inset from the window by the page gutter, at most 1280px wide (matches modalBox() in site.js). */
+.pm {
+  position: fixed;
+  inset: var(--gutter) 0;
+  width: min(1280px, calc(100vw - 2 * var(--gutter)));
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pm::backdrop,
+.pm-shade { background: var(--backdrop); }
+.pm-shade { position: fixed; inset: 0; z-index: 199; pointer-events: none; }
+
+/* The card's colour, laid over the content when the card finishes growing, then faded away. */
+.pm__cover { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+
+.pm__close {
+  position: sticky;
+  top: 16px;
+  float: right;
+  z-index: 2;
+  margin: 16px 16px -64px 0; /* floats over the first section without pushing it down */
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.pm__close:hover { transform: rotate(90deg); }
+
+/* The case study inside the modal: a little tighter than the full page. */
+.pm .cs-title { padding-top: 64px; }
+.pm .cs-hero .placeholder { height: min(640px, 56vw); }
+
+/* Keep the page behind still while the modal is open. */
+.pm-open body { overflow: hidden; }
+
+/* ---------- Page load: content fades in top to bottom (Home, Brand Collections, About) ---------- */
+
+/* Hidden until site.js has queued each block; if the script never runs, show it after 2s anyway. */
+.will-reveal:not(.reveal-ready) main { opacity: 0; animation: reveal-failsafe 0s linear 2s forwards; }
+
+.reveal-item {
+  animation: reveal-in 0.8s ease both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
+@keyframes reveal-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reveal-failsafe { to { opacity: 1; } }
+
+/* ---------- Card → project page transition ---------- */
+
+/* The clicked card is cloned into a fixed layer and grown to fill the window (site.js). */
+.card-enter {
+  position: fixed !important;
+  z-index: 200;
+  margin: 0;
+  aspect-ratio: auto !important;
+  box-shadow: none !important;
+  pointer-events: none;
+  will-change: top, left, width, height, border-radius;
+}
+
+/* Arriving on the project page: the card's colour still fills the screen, then fades away
+   as the page content rises into place. The class is set by an inline script in project.html. */
+html.is-entering body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--enter-bg, var(--panel));
+  pointer-events: none;
+  transition: opacity 0.7s ease 0.1s;
+}
+html.is-entering.is-entered body::after { opacity: 0; }
+html.is-entering main {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease 0.2s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s;
+}
+html.is-entering.is-entered main { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

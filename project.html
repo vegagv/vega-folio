@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project — Gabe Vega</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    // Set the theme before first paint so there's no flash. Saved choice wins, else the system setting.
+    (function () {
+      try {
+        var t = localStorage.getItem("gv-theme");
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+        // After the first page of a visit, the nav shows up complete with no entrance animation.
+        // A visit = any page viewed in the last 30 minutes, in any tab (refreshes included).
+        var seen = +localStorage.getItem("gv-nav-seen") || 0;
+        if (Date.now() - seen < 30 * 60 * 1000) document.documentElement.classList.add("nav-seen");
+        localStorage.setItem("gv-nav-seen", String(Date.now()));
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    // Arriving from a card: start with the card's colour filling the screen (see site.js).
+    (function () {
+      try {
+        var bg = sessionStorage.getItem("gv-enter");
+        if (bg) {
+          sessionStorage.removeItem("gv-enter");
+          document.documentElement.classList.add("is-entering");
+          document.documentElement.style.setProperty("--enter-bg", bg);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="site.js" defer></script>
+</head>
+<body data-page="project">
+  <div class="page">
+    <header class="site-header">
+      <nav class="nav nav--cta-pending" aria-label="Main">
+        <a class="nav__brand" href="index.html"><span class="nav__brand-name">GABE VEGA</span><span class="nav__brand-title" aria-hidden="true">Designer + Director</span><span class="nav__brand-sub"> | Designer + Director</span></a>
+        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" data-nav-toggle>
+          <span></span><span></span>
+        </button>
+        <div class="nav__right" id="nav-menu">
+          <div class="nav__menu">
+            <div class="nav__links">
+              <a href="index.html">Home</a>
+              <a href="collections.html" aria-current="page">Brand Collections</a>
+              <a href="about.html">About</a>
+            </div>
+            <a class="btn btn--solid nav__cta" data-contact="email" href="#">Say Hello</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="back-row">
+        <a class="back-link" href="index.html" data-back>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>
+          Back
+        </a>
+      </div>
+      <section class="cs-title">
+        <span class="tag" data-brand-name>Dove</span>
+        <h1 class="cs-title__h1">[Project name] — [one-line description of what it is].</h1>
+        <p class="cs-title__summary">[2–3 sentence summary: the brief, what you made, and the headline result.]</p>
+      </section>
+
+      <dl class="details">
+        <div><dt class="eyebrow">Role</dt><dd>[Creative Director]</dd></div>
+        <div><dt class="eyebrow">Team</dt><dd>[Size + disciplines]</dd></div>
+        <div><dt class="eyebrow">Timeline</dt><dd>[Year · duration]</dd></div>
+        <div><dt class="eyebrow">Brand</dt><dd data-brand-name>[Brand name]</dd></div>
+      </dl>
+
+      <section class="cs-hero" aria-label="Hero">
+        <div class="placeholder">Hero image / video (full bleed)</div>
+      </section>
+
+      <section class="results">
+        <h2 class="eyebrow">Results</h2>
+        <div class="tiles">
+          <div class="tile"><span class="tile__value">[X] → [Y]</span><span class="tile__label">[Metric 1]</span></div>
+          <div class="tile"><span class="tile__value">[X] → [Y]</span><span class="tile__label">[Metric 2]</span></div>
+          <div class="tile"><span class="tile__value">[X] → [Y]</span><span class="tile__label">[Metric 3]</span></div>
+        </div>
+      </section>
+
+      <section class="split">
+        <div class="split__text">
+          <span class="eyebrow">Challenge</span>
+          <h2 class="split__title">The brief</h2>
+          <p class="split__body">[What the client needed and the constraints you worked within.]</p>
+        </div>
+        <div class="split__media"><div class="placeholder">Context image / moodboard</div></div>
+      </section>
+
+      <section class="split split--reverse">
+        <div class="split__media"><div class="placeholder">Process: sketches, flows, explorations</div></div>
+        <div class="split__text">
+          <span class="eyebrow">Process</span>
+          <h2 class="split__title">How we got there</h2>
+          <p class="split__body">[Research, concepts, iterations, and how you led the team.]</p>
+        </div>
+      </section>
+
+      <section class="split">
+        <div class="split__text">
+          <span class="eyebrow">Solution</span>
+          <h2 class="split__title">What we made</h2>
+          <p class="split__body">[The final system and the key decisions behind it.]</p>
+        </div>
+        <div class="split__media"><div class="placeholder">Final design in context</div></div>
+      </section>
+
+      <section class="gallery">
+        <h2 class="eyebrow">Gallery</h2>
+        <div class="gallery__grid">
+          <div class="placeholder">Detail image</div>
+          <div class="placeholder">Detail image</div>
+          <div class="placeholder">Detail image</div>
+        </div>
+      </section>
+
+      <section class="reflection">
+        <h2 class="eyebrow">Reflection</h2>
+        <p>[What you learned or would do next — keep to a short paragraph.]</p>
+      </section>
+
+      <nav class="more-projects" aria-label="More projects" data-more-projects></nav>
+
+      <section class="brands cs-brands" aria-label="Work by brand">
+        <div class="brands__head"><span class="tag">Brand collections</span></div>
+        <div class="brand-rows" data-brand-rows></div>
+      </section>
+    </main>
+  </div>
+
+  <button class="theme-switch" aria-label="Dark mode" type="button" role="switch" aria-checked="false" data-theme-toggle>
+    <span class="theme-switch__label">Dark mode</span>
+    <span class="theme-switch__track" aria-hidden="true">
+      <span class="theme-switch__thumb">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </span>
+    </span>
+  </button>
+</body>
+</html>
