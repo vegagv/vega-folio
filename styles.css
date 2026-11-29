@@ -731,6 +731,19 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .cc-media { display: block; width: 100%; height: 520px; object-fit: cover; border-radius: 16px; }
 /* Logos on white: the whole panel is white (the logo's own background), with the same rounded corners. */
 .cc-media--contain { object-fit: contain; background: #fff; }
+/* A wide logo (image trimmed to the logo): shown whole on white with padding at the sides, and the same
+   white space above and below as the agency 36° logo panel, whose square image (fitted into a panel
+   --panel-h tall) has 15.7% empty space above its mark. % here = the panel's width. */
+.cc-media.cc-media--logo {
+  --panel-h: 520px;
+  --logo-pad: clamp(24px, 9%, 88px);
+  --logo-pad-y: calc((var(--panel-h) - min(100%, var(--panel-h))) / 2 + min(100%, var(--panel-h)) * 0.157);
+  height: auto;
+  box-sizing: border-box;
+  padding: var(--logo-pad-y) var(--logo-pad);
+  object-fit: contain;
+  background: #fff;
+}
 
 /* Galleries: a tall lead image on the left edge, the rest of the work beside it. */
 .cc-gallery {
@@ -771,6 +784,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .cc-gallery .cc-gallery__lead { aspect-ratio: 4 / 5; border-radius: 16px; }
   .cc-gallery__side, .cc-marks, .cc-grid, .cc-gallery__pair { gap: 16px; }
   .cc-media { height: 360px; }
+  .cc-media.cc-media--logo { --panel-h: 360px; }
   .cc-split--flush { margin-top: 56px; }
 }
 
