@@ -147,16 +147,12 @@ function brandInner(b) {
     ${statusFor(b)}`;
 }
 
-function renderBrandRows(el) {
-  el.innerHTML = BRANDS.map(
-    (b) => `<a class="brand-row" data-brand="${b.slug}" href="collection.html?brand=${b.slug}">${brandInner(b)}</a>`
-  ).join("");
-}
-
-function renderBrandCols(el, current) {
+// Brand rows (Home, project and collection pages). On a collection page, `current` marks the
+// collection you're on.
+function renderBrandRows(el, current) {
   el.innerHTML = BRANDS.map(
     (b) =>
-      `<a class="brand-col" data-brand="${b.slug}" href="collection.html?brand=${b.slug}"${b.slug === current ? ' aria-current="page"' : ""}>${brandInner(b)}</a>`
+      `<a class="brand-row" data-brand="${b.slug}" href="collection.html?brand=${b.slug}"${b.slug === current ? ' aria-current="page"' : ""}>${brandInner(b)}</a>`
   ).join("");
 }
 
@@ -394,14 +390,15 @@ function growCard({ clone, rect, radius }, to) {
   ).finished;
 }
 
-// Brand Collections cards and the brand columns at the bottom of collection pages → that collection;
+// Brand Collections cards and the brand rows at the bottom of collection pages → that collection;
 // "More projects" cards → that project's page
 // (from a project page or from inside the modal).
 function wireCardEnter() {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   document.addEventListener("click", (e) => {
-    const card = e.target.closest("a.brand-card, a.brand-col, a.more-project");
+    // Brand rows grow into the page only on collection pages (where the brand columns used to be).
+    const card = e.target.closest("a.brand-card, a.more-project, body[data-page='collection'] a.brand-row");
     // Skip if something else (the password gate) has already taken this click.
     if (!card || e.defaultPrevented || reduceMotion.matches) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // new tab etc.
@@ -417,7 +414,7 @@ function wireCardEnter() {
   addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
     document.querySelectorAll(".card-enter").forEach((el) => el.remove());
-    document.querySelectorAll("a.panel, a.brand-card, a.brand-col, a.more-project").forEach((el) => (el.style.visibility = ""));
+    document.querySelectorAll("a.panel, a.brand-card, a.brand-row, a.more-project").forEach((el) => (el.style.visibility = ""));
   });
 }
 
@@ -725,8 +722,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (page === "collection") {
     const brand = brandBySlug(param("brand")) || BRANDS[0];
     fillCaseStudy(brand, `${brand.name} collection`);
-    const cols = document.querySelector("[data-brand-cols]");
-    if (cols) renderBrandCols(cols, brand.slug);
+    const rows = document.querySelector("[data-brand-rows]");
+    if (rows) renderBrandRows(rows, brand.slug);
   }
 
   revealPage();
