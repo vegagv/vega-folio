@@ -1123,6 +1123,29 @@ html.is-entering main {
 }
 html.is-entering.is-entered main { opacity: 1; transform: none; }
 
+/* Phones: brand cards take the same size and shape as the Home "Capabilities at glance" cards
+   (full width inside the page gutter, 362 × 542 proportions, 40px corners, content along the bottom). */
+@media (max-width: 720px) {
+  .brand-card { aspect-ratio: 362 / 542; }
+
+  .brand-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 0 var(--gutter) 40px;
+  }
+  .brand-col {
+    min-width: 0;
+    aspect-ratio: 362 / 542;
+    justify-content: flex-end;
+    gap: 32px;
+    padding: 24px;
+    border-radius: 40px;
+  }
+  /* Let the subtitle wrap so it can't push the card wider than the screen. */
+  .brand-col .brand-text__meta { white-space: normal; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
