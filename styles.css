@@ -407,6 +407,33 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .panel:nth-child(2) { background: var(--panel-alt); }
 .panel:hover { transform: translateY(-4px); background: var(--panel-hover); }
 
+/* Cards with an image (from the Figma "design" board): the image fills the card behind the text. */
+.panel--media { position: relative; overflow: hidden; isolation: isolate; }
+.panel__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.panel--media:hover .panel__media { transform: scale(1.03); }
+
+/* Photo cards: white text over a soft dark fade at the bottom, with a solid white brand tag. */
+.panel--on-dark { color: #fff; }
+.panel--on-dark::before {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+.panel--on-dark .tag { background: #fff; border-color: #fff; color: #1a1a1a; }
+/* Longer tags (e.g. "Coca-Cola: rebrand exploration") wrap inside narrow cards instead of spilling out. */
+.panel .tag { max-width: 100%; white-space: normal; border-radius: 16px; line-height: 1.3; }
+
 .panel__title {
   font-size: 32px;
   font-weight: 700;
@@ -676,6 +703,77 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .gallery__grid { display: flex; gap: 24px; }
 .gallery__grid .placeholder { flex: 1 1 0; min-width: 0; height: 480px; }
 
+/* ---------- Project content: Coca-Cola Studios (Figma "capabilities: coca-cola") ---------- */
+/* Hero: the photo, a warm dark fade to the right, and the agency 36° mark faded in on top. */
+.cc-hero {
+  position: relative;
+  aspect-ratio: 1600 / 860;
+  overflow: hidden;
+  background: #231413;
+}
+.cc-hero > * { position: absolute; }
+.cc-hero__photo { left: -21.27%; top: -79.21%; width: 105.62%; height: 269.38%; max-width: none; }
+.cc-hero__shade {
+  inset: 0;
+  background: linear-gradient(113.7deg, rgba(35, 20, 19, 0) 35.4%, rgba(35, 20, 19, 0.65) 48.3%, rgba(35, 20, 19, 0.84) 55.5%, #231413 65.6%);
+}
+.cc-hero__mark {
+  inset: 0;
+  opacity: 0.5;
+  overflow: hidden;
+  -webkit-mask-image: url("assets/projects/coca-cola/hero-mask.svg");
+  mask-image: url("assets/projects/coca-cola/hero-mask.svg");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.cc-hero__mark img { position: absolute; left: 21.39%; top: -40.7%; width: 114.11%; height: 212.29%; max-width: none; }
+
+.cc-media { display: block; width: 100%; height: 520px; object-fit: cover; border-radius: 16px; }
+/* Logos on white: the whole panel is white (the logo's own background), with the same rounded corners. */
+.cc-media--contain { object-fit: contain; background: #fff; }
+
+/* Galleries: a tall lead image on the left edge, the rest of the work beside it. */
+.cc-gallery {
+  display: grid;
+  grid-template-columns: 659fr 875fr;
+  gap: 26px;
+  padding-right: 40px;
+}
+.cc-gallery img { display: block; width: 100%; height: 100%; min-width: 0; object-fit: cover; }
+.cc-gallery .cc-gallery__lead { height: auto; aspect-ratio: 659 / 720; }
+.cc-gallery .cc-gallery__lead--tall { aspect-ratio: 659 / 925; }
+.cc-gallery__side { display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.cc-gallery__pair { display: grid; grid-template-columns: 527fr 320fr; gap: 24px; aspect-ratio: 875 / 445; }
+.cc-gallery__pair img { border-radius: 16px; }
+.cc-marks, .cc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.cc-grid { align-self: center; }
+.cc-grid__hero { grid-column: span 3; grid-row: span 3; border-radius: 16px; }
+/* Each mark is one tile of a sprite sheet (2 × 2, or 3 × 3 for agency 36°). The 2 × 2 sheet has a white
+   gap between its tiles, so it's scaled up (Figma's crop) to fill each mark edge to edge with no white. */
+.cc-mark {
+  aspect-ratio: 1;
+  background: url("assets/projects/coca-cola/d1-marks.png") 0 0 / 208.37% 207.46% no-repeat;
+}
+/* agency 36°: each square shows a 250px window of the 750px sheet centred on one mark (positions in
+   project.html); white fills any part of the window past the sheet's edge. Corners match the hoodie. */
+.cc-mark--3 {
+  background-image: url("assets/projects/coca-cola/d2-marks.jpg");
+  background-size: 300% 300%;
+  background-color: #fff;
+  border-radius: 16px;
+}
+
+/* Direction 2 follows its gallery directly, so it needs space rather than a rule above it. */
+.cc-split--flush { border-top: 0; margin-top: 120px; }
+
+@media (max-width: 960px) {
+  .cc-gallery { grid-template-columns: 1fr; gap: 16px; padding: 0 var(--gutter-wide); }
+  .cc-gallery .cc-gallery__lead { aspect-ratio: 4 / 5; border-radius: 16px; }
+  .cc-gallery__side, .cc-marks, .cc-grid, .cc-gallery__pair { gap: 16px; }
+  .cc-media { height: 360px; }
+  .cc-split--flush { margin-top: 56px; }
+}
+
 .reflection {
   display: flex;
   flex-direction: column;
@@ -691,7 +789,6 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   flex-direction: column;
   gap: 24px;
   padding: 56px var(--gutter-wide);
-  border-top: 1px solid var(--line);
 }
 .more-projects__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 /* Each one is a small version of its home page card (same colour), and grows into its page when clicked. */
@@ -1008,7 +1105,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .pm {
   position: fixed;
   inset: var(--gutter) 0;
-  width: min(1280px, calc(100vw - 2 * var(--gutter)));
+  width: min(1280px, calc(100% - 2 * var(--gutter))); /* % = the page width without its scrollbar */
   height: auto;
   max-width: none;
   max-height: none;
@@ -1027,6 +1124,21 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* The card's colour, laid over the content when the card finishes growing, then faded away. */
 .pm__cover { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+
+/* Opening: the grown card drops from filling the modal to the project's first image (see settleIntoHero). */
+.pm-stage { position: fixed; z-index: 3; overflow: hidden; pointer-events: none; }
+.pm-stage__mover { position: absolute; overflow: hidden; }
+.pm-stage__card { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pm-stage__final {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  max-width: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  transform: translate(-50%, -50%);
+}
 
 .pm__close {
   position: sticky;
@@ -1050,11 +1162,38 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 }
 .pm__close:hover { transform: rotate(90deg); }
 
+/* Custom scrollbar (see wireModalScrollbar): the browser's own one is hidden so this can sit inset
+   inside the modal, 16px from its right and bottom edges like the close button. */
+.pm { scrollbar-width: none; }
+.pm::-webkit-scrollbar { display: none; }
+.pm__bar {
+  position: fixed;
+  z-index: 2;
+  width: 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+}
+.pm__bar[hidden] { display: none; }
+/* A wider invisible hit area, so the slim bar is easy to grab. */
+.pm__bar::before { content: ""; position: absolute; inset: 0 -8px; }
+.pm__thumb {
+  width: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: 0.28;
+  transition: opacity 0.2s ease;
+}
+.pm__bar:hover .pm__thumb,
+.pm__bar.is-dragging .pm__thumb { opacity: 0.55; }
+
 /* The case study inside the modal: a little tighter than the full page. */
 .pm .cs-title { padding-top: 64px; }
 .pm .cs-hero .placeholder { height: min(640px, 56vw); }
 
-/* Keep the page behind still while the modal is open. */
+/* Keep the page behind still while the modal is open. The scrollbar's space stays reserved, so hiding
+   it doesn't widen the window and nudge the modal (and the image landing in it) sideways. */
+html { scrollbar-gutter: stable; }
 .pm-open body { overflow: hidden; }
 
 /* ---------- Page load: content fades in top to bottom (Home, Brand Collections, About) ---------- */

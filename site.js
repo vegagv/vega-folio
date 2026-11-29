@@ -8,11 +8,25 @@ const CONTACT = {
 };
 
 // The three "Snapshot" projects shown on the home page (in this order).
+// `title` (optional) is the card headline, else `capability`; `tag` (optional) replaces the brand name on the tag.
+// `image` (optional) fills the Home card; `onDark: true` switches the card's text to white for photos.
+// If an image file is missing, the card simply shows its plain grey background.
+// A project's page content lives in project.html as <template id="case-{slug}">; without one it shows the placeholders.
 const PROJECTS = [
-  { slug: "brand-identity", brand: "coca-cola", capability: "Brand & Identity" },
+  {
+    slug: "brand-identity",
+    brand: "coca-cola",
+    capability: "Brand & Identity",
+    title: "Coca-Cola Studios",
+    tag: "Coca-Cola: rebrand exploration",
+    image: "assets/projects/coca-cola/card.jpg",
+    onDark: true,
+  },
   { slug: "ux-ui", brand: "lg", capability: "UX / UI" },
   { slug: "campaign", brand: "dove", capability: "Campaign" },
 ];
+const projectTitle = (p) => p.title || p.capability;
+const projectTag = (p) => p.tag || brandBySlug(p.brand).name;
 
 // Brand collections: rows on Home / project pages, cards on Brand Collections, columns on collection pages.
 // `industry` is the tag on the Brand Collections cards.
@@ -179,8 +193,8 @@ function renderMoreProjects(el, currentSlug, hrefFor) {
         .map(
           (p) => `
         <a class="more-project${PROJECTS.indexOf(p) === 1 ? " more-project--alt" : ""}" href="${hrefFor(p)}" data-project="${p.slug}">
-          <span class="tag">${esc(brandBySlug(p.brand).name)}</span>
-          <span class="panel__title">${esc(p.capability)}</span>
+          <span class="tag">${esc(projectTag(p))}</span>
+          <span class="panel__title">${esc(projectTitle(p))}</span>
           <span class="panel__link">View project →</span>
         </a>`
         )
@@ -190,11 +204,14 @@ function renderMoreProjects(el, currentSlug, hrefFor) {
 
 function renderPanels(el) {
   el.innerHTML = PROJECTS.map((p) => {
-    const brand = brandBySlug(p.brand);
+    const media = p.image
+      ? `<img class="panel__media" src="${p.image}" alt="" loading="eager" onerror="this.parentElement.classList.remove('panel--media', 'panel--on-dark'); this.remove()">`
+      : "";
     return `
-      <a class="panel" href="project.html?p=${p.slug}">
-        <span class="tag">${esc(brand.name)}</span>
-        <h2 class="panel__title">${esc(p.capability)}</h2>
+      <a class="panel${p.image ? " panel--media" : ""}${p.onDark ? " panel--on-dark" : ""}" href="project.html?p=${p.slug}">
+        ${media}
+        <span class="tag">${esc(projectTag(p))}</span>
+        <h2 class="panel__title">${esc(projectTitle(p))}</h2>
         <span class="panel__link">View project →</span>
       </a>`;
   }).join("");
@@ -378,6 +395,7 @@ function liftCard(card) {
 function growCard({ clone, rect, radius }, to) {
   const px = (n) => `${n}px`;
   [...clone.children].forEach((child) =>
+    child.classList.contains("panel__media") ? null :
     child.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ENTER_MS * 0.3, easing: "ease-out", fill: "forwards" })
   );
   return clone.animate(
@@ -431,10 +449,24 @@ const loadProjectDoc = () =>
 
 // The parts of the project page that go in the modal (no back link, More projects or brand rows;
 // the modal adds its own More projects row).
-const MODAL_SECTIONS = ".cs-title, .details, .cs-hero, .results, .split, .gallery, .reflection";
+const MODAL_SECTIONS = ".cs-title, .details, .cs-hero, .results, .split, .gallery, .cc-gallery, .reflection";
+
+// If project.html has <template id="case-{slug}">, its sections replace the placeholder ones
+// (everything between the Back link and More projects).
+function applyCaseTemplate(doc, slug) {
+  const tpl = doc.getElementById(`case-${slug}`);
+  const main = doc.querySelector("main");
+  if (!tpl || !main) return;
+  main.querySelectorAll(`:scope > :is(${MODAL_SECTIONS})`).forEach((el) => el.remove());
+  const anchor = main.querySelector(":scope > .back-row");
+  const content = doc.importNode(tpl.content, true);
+  if (anchor) anchor.after(content);
+  else main.prepend(content);
+}
 
 async function buildProjectContent(project) {
-  const doc = await loadProjectDoc();
+  const doc = (await loadProjectDoc()).cloneNode(true); // a copy, so the cached page stays untouched
+  applyCaseTemplate(doc, project.slug);
   const frag = document.createDocumentFragment();
   doc.querySelectorAll(`main > :is(${MODAL_SECTIONS})`).forEach((el) => frag.appendChild(document.importNode(el, true)));
   const brand = brandBySlug(project.brand);
@@ -453,8 +485,159 @@ async function buildProjectContent(project) {
 // Where the modal sits: inset from the window edges by the page gutter, at most 1280px wide.
 function modalBox() {
   const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gutter")) || 40;
-  const width = Math.min(1280, innerWidth - 2 * g);
-  return { top: g, left: (innerWidth - width) / 2, width, height: innerHeight - 2 * g, radius: "32px" };
+  // The page's width without its scrollbar: the same area the modal is centred in.
+  const vw = document.documentElement.clientWidth;
+  const width = Math.min(1280, vw - 2 * g);
+  return { top: g, left: (vw - width) / 2, width, height: innerHeight - 2 * g, radius: "32px" };
+}
+
+// After a card has grown into the modal: the card (its image, or just its colour) drops from filling
+// the modal down to the project's first image, cross-fading into that image on the way. The title and
+// details above it fade in as it uncovers them; everything below the image follows once it lands.
+const SETTLE_MS = 900;
+const HANDOFF_AT = 0.94; // share of the grow after which the drop takes over
+// Picks up speed quickly (no long creep at the start), then settles gently onto the image.
+const SETTLE_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+async function settleIntoHero(dialog, body, { bg, media, from: start }) {
+  const hero = body.querySelector(".cs-hero > *");
+  const sections = [...body.children];
+  const heroSection = hero && hero.closest(".cs-hero");
+  if (!hero || !heroSection) return;
+  const above = sections.slice(0, sections.indexOf(heroSection));
+  const below = sections.slice(sections.indexOf(heroSection) + 1);
+  // The close button and scrollbar arrive with the rest of the page once the image lands.
+  const chrome = dialog.querySelectorAll(".pm__close, .pm__bar");
+
+  const box = dialog.getBoundingClientRect();
+  const target = hero.getBoundingClientRect();
+  const heroRadius = getComputedStyle(hero).borderRadius;
+  const boxRadius = getComputedStyle(dialog).borderRadius;
+
+  // A window the size of the modal (clipped to its rounded corners) holds the moving card.
+  const stage = document.createElement("div");
+  stage.className = "pm-stage";
+  Object.assign(stage.style, { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, height: `${box.height}px`, borderRadius: boxRadius });
+  const mover = document.createElement("div");
+  mover.className = "pm-stage__mover";
+  mover.style.background = bg;
+  if (media) {
+    const img = media.cloneNode(true);
+    img.className = "pm-stage__card";
+    img.removeAttribute("style");
+    mover.appendChild(img);
+  }
+  // The real first image at its final size, centred in the mover, so it lines up exactly on landing.
+  const final = hero.cloneNode(true);
+  final.classList.add("pm-stage__final");
+  Object.assign(final.style, { width: `${target.width}px`, height: `${target.height}px` });
+  mover.appendChild(final);
+  stage.appendChild(mover);
+  dialog.appendChild(stage);
+
+  hero.style.visibility = "hidden";
+  const hide = (els) => els.forEach((el) => (el.style.opacity = "0"));
+  hide([...above, ...below, ...chrome]);
+
+  // Start exactly where the growing card is (it may be a few pixels short of the modal's edges).
+  const from = start
+    ? { top: start.top - box.top, left: start.left - box.left, width: start.width, height: start.height, borderRadius: boxRadius }
+    : { top: 0, left: 0, width: box.width, height: box.height, borderRadius: boxRadius };
+  const to = {
+    top: target.top - box.top,
+    left: target.left - box.left,
+    width: target.width,
+    height: target.height,
+    borderRadius: heroRadius,
+  };
+  const px = (o) => ({ ...o, top: `${o.top}px`, left: `${o.left}px`, width: `${o.width}px`, height: `${o.height}px` });
+  const travel = mover.animate([px(from), px(to)], { duration: SETTLE_MS, easing: SETTLE_EASE, fill: "forwards" });
+  final.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SETTLE_MS * 0.8, delay: SETTLE_MS * 0.1, easing: "ease-in-out", fill: "both" });
+
+  // Text above the image appears top-down as the card slides off it.
+  above.forEach((el, i) => {
+    el.style.opacity = "";
+    el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], {
+      duration: 600, delay: SETTLE_MS * 0.25 + i * 120, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards",
+    });
+  });
+
+  await travel.finished;
+  hero.style.visibility = "";
+  stage.remove();
+  [...below, ...chrome].forEach((el) => {
+    el.style.opacity = "";
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: "ease" });
+  });
+}
+
+// The modal's own scrollbar: a slim bar inset like the close button (16px from the right and bottom
+// edges), starting level with the gap between the headline and the summary. Drag it or click its track.
+const BAR_INSET = 16;
+function wireModalScrollbar(dialog, body) {
+  const bar = document.createElement("div");
+  bar.className = "pm__bar";
+  bar.setAttribute("aria-hidden", "true"); // the modal still scrolls by wheel, touch and keyboard
+  bar.innerHTML = `<div class="pm__thumb"></div>`;
+  dialog.appendChild(bar);
+  const thumb = bar.firstElementChild;
+  let start = 80; // where the bar starts, measured from the modal's top
+
+  function measure() {
+    const h1 = body.querySelector(".cs-title__h1");
+    const next = h1 && h1.nextElementSibling;
+    if (!h1 || !next) return;
+    const d = dialog.getBoundingClientRect();
+    const mid = (h1.getBoundingClientRect().bottom + next.getBoundingClientRect().top) / 2;
+    start = mid - d.top + dialog.scrollTop;
+  }
+
+  function update() {
+    if (!dialog.open) return;
+    const d = dialog.getBoundingClientRect();
+    const track = d.height - start - BAR_INSET;
+    const max = dialog.scrollHeight - dialog.clientHeight;
+    bar.hidden = max <= 0 || track < 40;
+    if (bar.hidden) return;
+    Object.assign(bar.style, { top: `${d.top + start}px`, left: `${d.right - BAR_INSET - bar.offsetWidth}px`, height: `${track}px` });
+    const size = Math.max(40, (track * dialog.clientHeight) / dialog.scrollHeight);
+    thumb.style.height = `${size}px`;
+    thumb.style.transform = `translateY(${((track - size) * dialog.scrollTop) / max}px)`;
+  }
+
+  // Drag the thumb, or click the track to jump there.
+  bar.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const track = bar.clientHeight;
+    const size = thumb.offsetHeight;
+    const max = dialog.scrollHeight - dialog.clientHeight;
+    const per = max / Math.max(1, track - size); // scroll pixels per bar pixel
+    if (e.target !== thumb) {
+      const y = e.clientY - bar.getBoundingClientRect().top - size / 2;
+      dialog.scrollTop = y * per;
+    }
+    const y0 = e.clientY;
+    const s0 = dialog.scrollTop;
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add("is-dragging");
+    const move = (ev) => { dialog.scrollTop = s0 + (ev.clientY - y0) * per; };
+    const up = () => {
+      bar.classList.remove("is-dragging");
+      bar.removeEventListener("pointermove", move);
+      bar.removeEventListener("pointerup", up);
+      bar.removeEventListener("pointercancel", up);
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", up);
+    bar.addEventListener("pointercancel", up);
+  });
+
+  dialog.addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", () => { measure(); update(); });
+  // Images loading change the content's height.
+  body.addEventListener("load", update, true);
+  return {
+    refresh() { measure(); update(); },
+  };
 }
 
 function wireProjectModal() {
@@ -474,6 +657,7 @@ function wireProjectModal() {
   document.body.appendChild(dialog);
   const body = dialog.querySelector(".pm__body");
   const cover = dialog.querySelector(".pm__cover");
+  const scrollbar = wireModalScrollbar(dialog, body);
 
   let openCard = null; // the card the modal came from (hidden while open)
   let closing = false;
@@ -496,17 +680,26 @@ function wireProjectModal() {
       shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ENTER_MS, easing: "ease", fill: "forwards" });
       const lifted = liftCard(card);
       bg = lifted.bg;
-      await growCard(lifted, modalBox());
-      body.replaceChildren(await content);
-      cover.style.background = bg;
+      const grow = growCard(lifted, modalBox());
+      // While the card grows: build the project and decode its first image, so the hand-off doesn't stall.
+      const ready = content.then(async (frag) => {
+        await Promise.all([...frag.querySelectorAll(".cs-hero img")].map((img) => img.decode().catch(() => {})));
+        return frag;
+      });
+      // Hand over to the drop just before the grow fully settles, so the two read as one motion.
+      await Promise.all([ready, new Promise((r) => setTimeout(r, ENTER_MS * HANDOFF_AT))]);
+      const from = lifted.clone.getBoundingClientRect();
+      body.replaceChildren(await ready);
+      cover.style.background = "transparent";
+      document.documentElement.classList.add("pm-open"); // before measuring, so the layout is final
       dialog.showModal();
+      dialog.scrollTop = 0;
+      const media = lifted.clone.querySelector(".panel__media");
+      const stage = settleIntoHero(dialog, body, { bg, media, from });
+      grow.catch(() => {});
       lifted.clone.remove();
       shade.remove();
-      // The card's colour fades away to reveal the project, which rises gently into place.
-      cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "ease", fill: "forwards" });
-      body.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], {
-        duration: 600, delay: 100, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards",
-      });
+      stage.catch(() => {}).then(() => scrollbar.refresh()); // re-measure once the text has settled
     } else {
       body.replaceChildren(await content);
       cover.style.background = "transparent";
@@ -515,12 +708,14 @@ function wireProjectModal() {
     }
     dialog.scrollTop = 0;
     document.documentElement.classList.add("pm-open");
+    scrollbar.refresh();
     if (push) history.pushState({ pm: project.slug }, "", `#${project.slug}`);
   }
 
   async function close() {
     if (!dialog.open || closing) return;
     closing = true;
+    dialog.querySelector(".pm__bar").hidden = true; // it's pinned to the window, so it wouldn't shrink with the modal
     if (!reduceMotion.matches) {
       await dialog.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.98)" }], {
         duration: 250, easing: "ease-in",
@@ -713,7 +908,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (page === "project") {
     const idx = Math.max(0, PROJECTS.findIndex((p) => p.slug === param("p")));
     const project = PROJECTS[idx];
-    fillCaseStudy(brandBySlug(project.brand), `${project.capability} · ${brandBySlug(project.brand).name}`);
+    applyCaseTemplate(document, project.slug);
+    fillCaseStudy(brandBySlug(project.brand), `${projectTitle(project)} · ${brandBySlug(project.brand).name}`);
 
     const more = document.querySelector("[data-more-projects]");
     if (more) renderMoreProjects(more, project.slug, (p) => `project.html?p=${p.slug}`);
