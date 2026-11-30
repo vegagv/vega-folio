@@ -54,6 +54,33 @@
   color-scheme: dark;
 }
 
+/* Projects whose brand shouldn't sit on black (Dove) keep a light palette in dark mode, on an 8% grey
+   (#ebebeb) instead of white. data-case is set on the page (project.html) or on the project modal. */
+:root[data-theme="dark"][data-case="campaign"],
+:root[data-theme="dark"] .pm[data-case="campaign"] {
+  --ink: #1a1a1a;
+  --ink-2: #444;
+  --ink-3: #555;
+  --line: #d0d0d0;
+  --line-soft: #e2e2e2;
+  --card-line: #c4c4c4;
+  --tag-line: #9a9a9a;
+  --panel: #dadada;
+  --panel-alt: #c9c9c9;
+  --placeholder: #e2e2e2;
+  --bg: #ebebeb;
+  --on-ink: #fff;
+  --outline: #000;
+  --panel-hover: #cfcfcf;
+  --row-hover: #bdbdbd;
+  --row-current: #b3b3b3;
+  --glass: rgba(255, 255, 255, 0.8);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  color-scheme: light;
+}
+:root[data-theme="dark"][data-case="campaign"] .status img,
+:root[data-theme="dark"] .pm[data-case="campaign"] .status img { filter: none; }
+
 /* The lock icon is drawn in dark ink; flip it for dark mode. */
 :root[data-theme="dark"] .status img { filter: invert(1); }
 
@@ -419,6 +446,13 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   transition: transform 0.4s ease;
 }
 .panel--media:hover .panel__media { transform: scale(1.03); }
+/* A square collage repeated down the card, centred (as in Figma, where 3 stacked copies fill it). */
+.panel__media--tile {
+  display: block;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: center;
+}
 
 /* Photo cards: white text over a soft dark fade at the bottom, with a solid white brand tag. */
 .panel--on-dark { color: #fff; }
@@ -778,6 +812,169 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Direction 2 follows its gallery directly, so it needs space rather than a rule above it. */
 .cc-split--flush { border-top: 0; margin-top: 120px; }
+
+/* ---------- Project content: Pass the CROWN (Figma "capabilities: dove: purpose campaign (social)") ---------- */
+.cs-title__note { font-size: 14px; font-style: italic; color: var(--ink-3); }
+
+/* Hero: a still with a play button that becomes the YouTube film (same box before and after). */
+.dv-hero {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 860px;
+  padding: 0;
+  border: 0;
+  background: #000;
+  cursor: pointer;
+}
+.dv-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dv-hero__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease;
+}
+.dv-hero__play svg { margin-left: 4px; }
+.dv-hero:hover .dv-hero__play { transform: translate(-50%, -50%) scale(1.08); }
+.dv-hero:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+.dv-faces { padding: 80px var(--gutter-wide); }
+/* The faces collage as 12 tiles: 6 × 2 like Figma (each cell 252 × 260 of its 1512 × 520), and 3 × 4
+   once the section is narrower than two phones side by side (271 + 48 + 271 = 590px), the same point
+   where the phone rows go single file. */
+.dv-faces { container-type: inline-size; }
+.dv-faces__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-radius: 16px;
+  overflow: hidden;
+}
+.dv-faces__grid img { display: block; width: 100%; aspect-ratio: 252 / 260; object-fit: cover; }
+@container (max-width: 589px) {
+  .dv-faces__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Phone rows: phones 48px apart, captions as wide as the phone, three to a row on desktop. */
+.dv-phones {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 48px;
+  padding: 80px var(--gutter-wide);
+}
+/* Gold swirls. One 1600 × 3200 image holds both bands: the top 1111px and the bottom 597px. Each band
+   is its own layer with that band's exact proportions, pinned to its edge of the section, so only that
+   band ever shows, however tall the section gets when the phones stack. */
+.dv-phones::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+}
+.dv-phones--top::before {
+  top: 0;
+  aspect-ratio: 1600 / 1111;
+  background-image:
+    linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 18.3%, transparent 52.4%),
+    url("assets/projects/dove/gold.png");
+  background-size: 100% 100%, 100% auto;
+  background-position: top;
+}
+.dv-phones--bottom { padding-bottom: 200px; }
+.dv-phones--bottom::before {
+  bottom: 0;
+  aspect-ratio: 1600 / 597;
+  background-image: url("assets/projects/dove/gold.png");
+  background-position: bottom;
+}
+.dv-phone {
+  width: 271px;
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+/* The phone image, with any moving screen laid exactly over its screen (positions from Figma's 271 × 560 phone). */
+.dv-device { position: relative; display: block; width: 271px; max-width: 100%; }
+.dv-device > img { display: block; width: 100%; height: auto; }
+.dv-screen { position: absolute; display: block; overflow: hidden; }
+.dv-screen img { width: 100%; height: 100%; object-fit: cover; }
+video.dv-screen { object-fit: cover; }
+.dv-screen--full {
+  left: 3.686%; top: 10%; width: 92.14%; height: 88.39%;
+  border-radius: 0 0 12% 12% / 0 0 6.06% 6.06%;
+}
+/* Figma zooms the selfie GIFs in a little (114.6% wide, nudged up and left). */
+.dv-screen--full img { position: absolute; left: -7.19%; top: -11.11%; width: 114.6%; height: 115.76%; max-width: none; }
+.dv-screen--post { left: 3.778%; top: 36.871%; width: 92.122%; height: 55.792%; }
+
+.dv-caption { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.dv-caption p { font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.dv-caption p + p { margin-top: 1em; }
+.dv-caption__title { font-size: 22px; font-weight: 700; letter-spacing: -0.22px; }
+
+.dv-split { align-items: center; border-top: 0; }
+.dv-split .split__text { gap: 16px; }
+.dv-slides { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+/* Figma's crop of each story (116.45% tall, offset by --top), a touch wider than Figma's 103.81% so the
+   ~8–9px white border on each side of the source images never shows: 2.4% trimmed off both edges. */
+.dv-slide { position: relative; display: block; overflow: hidden; aspect-ratio: 232 / 398; }
+.dv-slide img {
+  position: absolute;
+  left: -2.5%;
+  top: var(--top, -9.5%);
+  width: 105%;
+  height: 116.45%;
+  max-width: none;
+}
+
+/* Stickers: four small squares beside one large one. */
+.dv-stickers {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 968px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas: "a b e e" "c d e e";
+}
+.dv-stickers > :nth-child(1) { grid-area: a; }
+.dv-stickers > :nth-child(2) { grid-area: b; }
+.dv-stickers > :nth-child(3) { grid-area: c; }
+.dv-stickers > :nth-child(4) { grid-area: d; }
+.dv-stickers > :nth-child(5) { grid-area: e; }
+.dv-stickers img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.dv-stickers__fit { display: flex; align-items: center; aspect-ratio: 1; }
+.dv-stickers__fit img { aspect-ratio: auto; height: auto; }
+.dv-stickers__fit--pad { padding: 10% 7.5%; }
+
+@media (max-width: 960px) {
+  .dv-hero { height: 56vw; }
+  .dv-faces { padding: 56px var(--gutter-wide); }
+  .dv-phones { padding: 56px var(--gutter-wide); }
+  .dv-phones--bottom { padding-bottom: 120px; }
+  .dv-slides { gap: 8px; }
+}
+.pm .dv-hero { height: min(640px, 56vw); }
 
 @media (max-width: 960px) {
   .cc-gallery { grid-template-columns: 1fr; gap: 16px; padding: 0 var(--gutter-wide); }

@@ -14,6 +14,9 @@
         var t = localStorage.getItem("gv-theme");
         if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
+        // Which project this is, so project-specific colours (e.g. Dove's light grey in dark mode) apply from the first paint.
+        var p = new URLSearchParams(location.search).get("p");
+        if (p) document.documentElement.dataset.case = p;
         // After the first page of a visit, the nav shows up complete with no entrance animation.
         // A visit = any page viewed in the last 30 minutes, in any tab (refreshes included).
         var seen = +localStorage.getItem("gv-nav-seen") || 0;
@@ -213,6 +216,138 @@
         <span class="cc-mark cc-mark--3" style="background-position: 49.7% 49.8%"></span>
         <span class="cc-mark cc-mark--3" style="background-position: 104.5% 98.9%"></span>
       </div>
+    </section>
+  </template>
+
+  <!-- Project content, from the Figma board "capabilities: dove: purpose campaign (social)". -->
+  <template id="case-campaign">
+    <section class="cs-title">
+      <span class="tag">Dove: Purpose campaign | social</span>
+      <h1 class="cs-title__h1">Pass the CROWN</h1>
+      <p class="cs-title__summary">CROWN Day marks the anniversary of the first CROWN Act, the first U.S. law banning race-based hair discrimination. In 2020, with salons closed during the pandemic and many Black women choosing to stay off camera, Dove, co-founder of the CROWN Coalition, used the moment to celebrate natural hair and push the law forward with #PassTheCROWN and #CameraOnForCROWN. I designed the campaign's social assets and its GIPHY sticker pack. One sticker alone has passed 63 million views.*</p>
+      <p class="cs-title__summary"><strong>Objective:</strong> Mark CROWN Day by celebrating natural hair and building momentum to pass the CROWN Act in more states.</p>
+      <p class="cs-title__note">*As of November 2026.</p>
+    </section>
+
+    <dl class="details">
+      <div><dt class="eyebrow">Role</dt><dd>Brand Design</dd></div>
+      <div><dt class="eyebrow">Team</dt><dd>6 members</dd></div>
+      <div><dt class="eyebrow">Timeline</dt><dd>2020</dd></div>
+      <div><dt class="eyebrow">Brand</dt><dd>Dove</dd></div>
+    </dl>
+
+    <section class="cs-hero" aria-label="Hero">
+      <!-- Click to play: the YouTube film loads (privacy-enhanced player) only when pressed. See wireVideoHeroes in site.js. -->
+      <button class="dv-hero" type="button" data-youtube="FGrfhOTxy4Q" aria-label="Play the Pass the CROWN film">
+        <img src="assets/projects/dove/hero.jpg" alt="">
+        <span class="dv-hero__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      </button>
+    </section>
+
+    <!-- Twelve faces cut from the Figma collage: 6 × 2, re-stacking to 3 × 4 when the phones go single file. -->
+    <section class="dv-faces" aria-label="Campaign faces">
+      <div class="dv-faces__grid" role="img" aria-label="A grid of twelve Black women with natural hair, from the campaign.">
+        <img src="assets/projects/dove/face-01.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-02.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-03.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-04.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-05.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-06.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-07.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-08.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-09.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-10.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-11.jpg" alt="" loading="lazy">
+        <img src="assets/projects/dove/face-12.jpg" alt="" loading="lazy">
+      </div>
+    </section>
+
+    <section class="dv-phones dv-phones--top" aria-label="Organic social">
+      <figure class="dv-phone">
+        <span class="dv-device"><img src="assets/projects/dove/phone-1.png" alt="Phone showing Dove’s announcement post on X about the CROWN Coalition." loading="lazy"></span>
+        <figcaption class="dv-caption">
+          <span class="eyebrow">Organic social</span>
+          <h2 class="dv-caption__title">The announcement</h2>
+          <p>This was to drive awareness of the steps Dove and the CROWN Coalition are taking to fight racial injustice.</p>
+          <p>Platforms: X (formerly Twitter)</p>
+        </figcaption>
+      </figure>
+      <figure class="dv-phone">
+        <span class="dv-device"><img src="assets/projects/dove/phone-2.png" alt="Phone showing a CROWN Day post with a map of states that have passed the CROWN Act." loading="lazy"></span>
+        <figcaption class="dv-caption">
+          <span class="eyebrow">Organic social</span>
+          <h2 class="dv-caption__title">Day of action</h2>
+          <p>This was to celebrate CROWN Day and to let our audience know of the progress made in enacting the CROWN Act and drive them to take action.</p>
+          <p>Platforms:<br>Facebook &amp; X (formerly Twitter)</p>
+        </figcaption>
+      </figure>
+      <figure class="dv-phone">
+        <span class="dv-device">
+          <img src="assets/projects/dove/phone-3.png" alt="Phone showing a Facebook post: “I want a world where natural hair is celebrated”." loading="lazy">
+          <!-- The post's in-feed video plays over its still frame (Figma: 250 × 312 at 10, 206 in the 271 × 560 phone). -->
+          <video class="dv-screen dv-screen--post" src="assets/projects/dove/03A_Solar-CROWN-Day_PassTheCROWN_FB-InFeed_FINAL_07012020.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </span>
+        <figcaption class="dv-caption">
+          <span class="eyebrow">Organic social</span>
+          <h2 class="dv-caption__title">The why</h2>
+          <p>This was to showcase why women want to pass the CROWN Act and support Black voices by amplifying them, driving awareness and asking others to join.</p>
+          <p>Platforms: Facebook, Instagram &amp; X (formerly Twitter)</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="split dv-split" aria-label="The invitation">
+      <div class="split__text">
+        <span class="eyebrow">Organic social</span>
+        <h2 class="dv-caption__title">The invitation</h2>
+        <p class="split__body">We created a GIF of women showing off their natural hair pics, inviting others to do the same. We then had a GIF of women sharing what their CROWN means to them. These are some of those images.</p>
+      </div>
+      <!-- Each frame crops its story to Figma's exact offsets (--top), hiding the "Sponsored" bar. -->
+      <div class="dv-slides">
+        <span class="dv-slide" style="--top: -9.74%"><img src="assets/projects/dove/s31-06.jpg" alt="" loading="lazy"></span>
+        <span class="dv-slide" style="--top: -9.53%"><img src="assets/projects/dove/s31-03.jpg" alt="" loading="lazy"></span>
+        <span class="dv-slide" style="--top: -9.66%"><img src="assets/projects/dove/s31-04.jpg" alt="" loading="lazy"></span>
+        <span class="dv-slide" style="--top: -9.52%"><img src="assets/projects/dove/s31-05.jpg" alt="" loading="lazy"></span>
+        <span class="dv-slide" style="--top: -9.4%"><img src="assets/projects/dove/s32-01.jpg" alt="" loading="lazy"></span>
+        <span class="dv-slide" style="--top: -8.2%"><img src="assets/projects/dove/s32-05.jpg" alt="" loading="lazy"></span>
+        <span class="dv-slide" style="--top: -9.47%"><img src="assets/projects/dove/s32-02.jpg" alt="" loading="lazy"></span>
+        <span class="dv-slide" style="--top: -9.46%"><img src="assets/projects/dove/s32-04.jpg" alt="" loading="lazy"></span>
+      </div>
+    </section>
+
+    <section class="split dv-split" aria-label="Express yourself">
+      <div class="split__text">
+        <span class="eyebrow">Social GIFs</span>
+        <h2 class="dv-caption__title">Express yourself</h2>
+        <p class="split__body">I designed a bespoke CROWN Day sticker pack to give every woman the ability to join the celebration as they express their crown pride.</p>
+        <p class="split__body">One sticker alone has passed 63 million views.*<br>Available on GIPHY</p>
+      </div>
+      <div class="dv-stickers">
+        <img src="assets/projects/dove/st-crown.gif" alt="Animated “Pass the Crown” sticker." loading="lazy">
+        <span class="dv-stickers__fit"><img src="assets/projects/dove/st-passthecrown.gif" alt="Animated “#PassTheCROWN” sticker." loading="lazy"></span>
+        <img src="assets/projects/dove/st-queen.gif" alt="Animated “Queen” sticker." loading="lazy">
+        <span class="dv-stickers__fit dv-stickers__fit--pad"><img src="assets/projects/dove/st-slide08.png" alt="“CROWN Day” sticker." loading="lazy"></span>
+        <img class="dv-stickers__big" src="assets/projects/dove/st-silhouette.gif" alt="Animated gold silhouette sticker with a natural-hair crown." loading="lazy">
+      </div>
+    </section>
+
+    <section class="dv-phones dv-phones--bottom" aria-label="The invitation in use">
+      <!-- The two animated screens play their GIF over the phone's screen; the still frame sits underneath. -->
+      <figure class="dv-phone">
+        <span class="dv-device">
+          <img src="assets/projects/dove/phone-4.png" alt="Phone playing a selfie video with the #CameraOnForCROWN sticker." loading="lazy">
+          <span class="dv-screen dv-screen--full"><img src="assets/projects/dove/phone-4.gif" alt="" loading="lazy"></span>
+        </span>
+      </figure>
+      <figure class="dv-phone">
+        <span class="dv-device">
+          <img src="assets/projects/dove/phone-5.png" alt="Phone playing a selfie video with a CROWN sticker." loading="lazy">
+          <span class="dv-screen dv-screen--full"><img src="assets/projects/dove/phone-5.gif" alt="" loading="lazy"></span>
+        </span>
+      </figure>
+      <figure class="dv-phone">
+        <span class="dv-device"><img src="assets/projects/dove/phone-6.png" alt="Phone showing a selfie with the #CameraOnForCROWN sticker." loading="lazy"></span>
+      </figure>
     </section>
   </template>
 

@@ -23,7 +23,16 @@ const PROJECTS = [
     onDark: true,
   },
   { slug: "ux-ui", brand: "lg", capability: "UX / UI" },
-  { slug: "campaign", brand: "dove", capability: "Campaign" },
+  {
+    slug: "campaign",
+    brand: "dove",
+    capability: "Campaign",
+    title: "Pass The CROWN",
+    tag: "Dove: purpose campaign",
+    image: "assets/projects/dove/card.jpg",
+    tile: true, // the collage repeats down the card instead of being cropped
+    onDark: true,
+  },
 ];
 const projectTitle = (p) => p.title || p.capability;
 const projectTag = (p) => p.tag || brandBySlug(p.brand).name;
@@ -204,7 +213,9 @@ function renderMoreProjects(el, currentSlug, hrefFor) {
 
 function renderPanels(el) {
   el.innerHTML = PROJECTS.map((p) => {
-    const media = p.image
+    const media = p.image && p.tile
+      ? `<span class="panel__media panel__media--tile" style="background-image: url('${p.image}')" aria-hidden="true"></span>`
+      : p.image
       ? `<img class="panel__media" src="${p.image}" alt="" loading="eager" onerror="this.parentElement.classList.remove('panel--media', 'panel--on-dark'); this.remove()">`
       : "";
     return `
@@ -447,9 +458,11 @@ const loadProjectDoc = () =>
     .then((r) => r.text())
     .then((html) => new DOMParser().parseFromString(html, "text/html")));
 
-// The parts of the project page that go in the modal (no back link, More projects or brand rows;
-// the modal adds its own More projects row).
-const MODAL_SECTIONS = ".cs-title, .details, .cs-hero, .results, .split, .gallery, .cc-gallery, .reflection";
+// The project page's own furniture: everything else in <main> is the project's content, which is what
+// goes in the modal (the modal adds its own More projects row). Listing the furniture rather than the
+// content means any new kind of section a project uses comes along automatically.
+const PAGE_CHROME = ".back-row, .more-projects, .brands";
+const CONTENT_SECTIONS = `:not(${PAGE_CHROME})`;
 
 // If project.html has <template id="case-{slug}">, its sections replace the placeholder ones
 // (everything between the Back link and More projects).
@@ -457,7 +470,7 @@ function applyCaseTemplate(doc, slug) {
   const tpl = doc.getElementById(`case-${slug}`);
   const main = doc.querySelector("main");
   if (!tpl || !main) return;
-  main.querySelectorAll(`:scope > :is(${MODAL_SECTIONS})`).forEach((el) => el.remove());
+  main.querySelectorAll(`:scope > ${CONTENT_SECTIONS}`).forEach((el) => el.remove());
   const anchor = main.querySelector(":scope > .back-row");
   const content = doc.importNode(tpl.content, true);
   if (anchor) anchor.after(content);
@@ -468,7 +481,7 @@ async function buildProjectContent(project) {
   const doc = (await loadProjectDoc()).cloneNode(true); // a copy, so the cached page stays untouched
   applyCaseTemplate(doc, project.slug);
   const frag = document.createDocumentFragment();
-  doc.querySelectorAll(`main > :is(${MODAL_SECTIONS})`).forEach((el) => frag.appendChild(document.importNode(el, true)));
+  doc.querySelectorAll(`main > ${CONTENT_SECTIONS}`).forEach((el) => frag.appendChild(document.importNode(el, true)));
   const brand = brandBySlug(project.brand);
   frag.querySelectorAll("[data-brand-name]").forEach((n) => (n.textContent = brand.name));
   // The title inside the modal is the dialog's label.
@@ -522,8 +535,9 @@ async function settleIntoHero(dialog, body, { bg, media, from: start }) {
   mover.style.background = bg;
   if (media) {
     const img = media.cloneNode(true);
-    img.className = "pm-stage__card";
-    img.removeAttribute("style");
+    // Keep its classes and inline background (tiled cards); just drop any hover zoom.
+    img.classList.add("pm-stage__card");
+    img.style.transform = "none";
     mover.appendChild(img);
   }
   // The real first image at its final size, centred in the mover, so it lines up exactly on landing.
@@ -567,6 +581,23 @@ async function settleIntoHero(dialog, body, { bg, media, from: start }) {
   [...below, ...chrome].forEach((el) => {
     el.style.opacity = "";
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: "ease" });
+  });
+}
+
+// Video heroes: a still with a play button; pressing it swaps in the YouTube film (privacy-enhanced
+// player, so nothing loads from YouTube until then). Works on the project page and in the modal.
+function wireVideoHeroes() {
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-youtube]");
+    if (!btn) return;
+    const frame = document.createElement("iframe");
+    frame.className = btn.className;
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.youtube)}?autoplay=1&rel=0&playsinline=1`;
+    frame.title = btn.getAttribute("aria-label") || "Video";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    btn.replaceWith(frame);
+    frame.focus();
   });
 }
 
@@ -669,6 +700,7 @@ function wireProjectModal() {
     const project = PROJECTS.find((p) => p.slug === slugOf(card));
     if (!project || dialog.open) return;
     openCard = card;
+    dialog.dataset.case = project.slug; // project-specific colours, as on its page
     const content = buildProjectContent(project);
     let bg = getComputedStyle(card).backgroundColor;
 
@@ -682,8 +714,10 @@ function wireProjectModal() {
       bg = lifted.bg;
       const grow = growCard(lifted, modalBox());
       // While the card grows: build the project and decode its first image, so the hand-off doesn't stall.
+      // Capped, so a slow image (or a busy connection) can never hold the modal back.
       const ready = content.then(async (frag) => {
-        await Promise.all([...frag.querySelectorAll(".cs-hero img")].map((img) => img.decode().catch(() => {})));
+        const decoded = Promise.all([...frag.querySelectorAll(".cs-hero img")].map((img) => img.decode().catch(() => {})));
+        await Promise.race([decoded, new Promise((r) => setTimeout(r, ENTER_MS))]);
         return frag;
       });
       // Hand over to the drop just before the grow fully settles, so the two read as one motion.
@@ -725,6 +759,7 @@ function wireProjectModal() {
     document.documentElement.classList.remove("pm-open");
     if (openCard) openCard.style.visibility = "";
     openCard = null;
+    delete dialog.dataset.case;
     closing = false;
     // Opened from a shared link: drop the #project from the address without leaving the page.
     if (location.hash && !(history.state && history.state.pm)) history.replaceState(null, "", location.pathname + location.search);
@@ -899,6 +934,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Must come after wireLockedLinks so a locked card's gate gets the click first.
   wireCardEnter();
+  wireVideoHeroes();
 
   const rows = document.querySelector("[data-brand-rows]");
   if (rows) renderBrandRows(rows);
