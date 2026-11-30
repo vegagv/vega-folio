@@ -25,6 +25,7 @@
   --page-max: 1600px;
   --gutter: 40px;
   --gutter-wide: 44px;
+  --body-size: 14px; /* regular body copy, site-wide */
 
   color-scheme: light;
 }
@@ -508,7 +509,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .column__title { font-size: 24px; font-weight: 600; }
 .column__quote { font-size: 20px; font-weight: 500; line-height: 1.5; }
-.column__body { font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.column__body { font-size: var(--body-size); line-height: 1.6; color: var(--ink-2); }
 
 .steps {
   display: flex;
@@ -665,9 +666,9 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 }
 
 .cs-title__summary {
-  max-width: 900px;
-  font-size: 22px;
-  line-height: 1.55;
+  max-width: 640px; /* ~90 characters a line at body size, for comfortable reading */
+  font-size: var(--body-size);
+  line-height: 1.6;
   color: var(--ink-2);
 }
 
@@ -723,7 +724,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   gap: 16px;
 }
 .split__title { font-size: 36px; font-weight: 700; letter-spacing: -0.36px; }
-.split__body { font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.split__body { font-size: var(--body-size); line-height: 1.6; color: var(--ink-2); }
 .split__media { flex: 1 1 0; min-width: 0; }
 .split__media .placeholder { height: 520px; }
 
@@ -929,7 +930,7 @@ video.dv-screen { object-fit: cover; }
 .dv-screen--post { left: 3.778%; top: 36.871%; width: 92.122%; height: 55.792%; }
 
 .dv-caption { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.dv-caption p { font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.dv-caption p { font-size: var(--body-size); line-height: 1.6; color: var(--ink-2); }
 .dv-caption p + p { margin-top: 1em; }
 .dv-caption__title { font-size: 22px; font-weight: 700; letter-spacing: -0.22px; }
 
@@ -992,7 +993,7 @@ video.dv-screen { object-fit: cover; }
   padding: 80px var(--gutter-wide);
   border-top: 1px solid var(--line);
 }
-.reflection p:last-child { max-width: 900px; font-size: 24px; line-height: 1.5; }
+.reflection p:last-child { max-width: 900px; font-size: var(--body-size); line-height: 1.5; }
 
 /* "More projects": the other two "Capabilities at glance" projects, named by their card headline. */
 .more-projects {
@@ -1064,7 +1065,7 @@ video.dv-screen { object-fit: cover; }
 .bio { display: flex; flex-direction: column; gap: 24px; }
 .bio__title { font-size: 64px; font-weight: 700; letter-spacing: -1.28px; line-height: 1.1; }
 .bio__quote { font-size: 20px; font-weight: 500; line-height: 1.5; }
-.bio__body { font-size: 18px; line-height: 1.65; color: var(--ink-2); }
+.bio__body { font-size: var(--body-size); line-height: 1.65; color: var(--ink-2); }
 
 .facts {
   display: flex;
@@ -1178,7 +1179,6 @@ video.dv-screen { object-fit: cover; }
   .brand-logo { width: 96px; height: 56px; }
   .brand-text__name { font-size: 30px; }
   .cs-title__h1, .bio__title { font-size: 34px; }
-  .cs-title__summary { font-size: 18px; }
   .tile__value { font-size: 34px; }
   .split__title { font-size: 28px; }
   .more-projects__list { grid-template-columns: 1fr; gap: 16px; }
