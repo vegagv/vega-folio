@@ -1006,8 +1006,8 @@ video.dv-screen { object-fit: cover; }
 .more-projects__list { display: grid; grid-template-columns: repeat(var(--cards, 2), minmax(0, 1fr)); gap: 24px; }
 /* Long eyebrows ("Coca-Cola: Coca-Cola Studios") wrap inside narrower cards instead of spilling out. */
 .more-project .tag { max-width: 100%; white-space: normal; border-radius: 16px; line-height: 1.3; }
-/* About: the row closes the page, lined up with the rest of the About content. */
-.more-projects--all { padding: 72px var(--gutter) 96px; border-top: 1px solid var(--line); gap: 20px; }
+/* About: the cards sit under Experience (same divider and indent), beside the recommendations on desktop. */
+.more-projects--all { padding: var(--facts-gap) var(--gutter-wide) 56px; border-top: 1px solid var(--line); gap: 20px; }
 .more-projects > .tag { align-self: flex-start; }
 @media (max-width: 960px) {
   .more-projects--all .more-projects__list { grid-template-columns: 1fr; gap: 16px; }
@@ -1033,22 +1033,35 @@ video.dv-screen { object-fit: cover; }
 
 /* ---------- About ---------- */
 
+/* Desktop: a tall recommendations column on the left; the bio, Experience and the capability cards
+   stack on the right, so the cards fill the space beside the lower recommendations. The last row takes
+   any leftover height, so nothing gets pushed apart. (.about__main only groups them in the HTML.) */
 .about {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 362px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 24px;
+  align-items: start;
   padding: 0 var(--gutter) 40px;
 }
+.about__main { display: contents; }
+.recs { grid-column: 1; grid-row: 1 / span 3; margin-top: 50px; } /* top edge level with the tops of the headline's letters: the bio's 40px top padding + 10px to the f/t ascenders at 64px */
+.bio { grid-column: 2; grid-row: 1; }
+.facts { grid-column: 2; grid-row: 2; }
+.more-projects--all { grid-column: 2; grid-row: 3; }
+/* Desktop: the cards stand tall and fill the rest of the column, so their bottom edge meets the baseline
+   of the "Read more recommendations" link at the end of the recommendations column. */
+.more-projects--all { align-self: stretch; padding-bottom: 0; margin-bottom: var(--recs-link-descent, 0px); }
+.more-projects--all .more-projects__list { flex: 1 1 auto; grid-template-rows: minmax(240px, 1fr); }
 
 .recs {
-  width: 362px;
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 .recs__track { display: flex; flex-direction: column; gap: 24px; }
-.recs > .tag { align-self: flex-start; }
+/* The "Recommendations" pill only shows once the cards leave the desktop column (see the 1280px rule). */
+.recs > .tag { display: none; }
 
 .rec {
   display: flex;
@@ -1079,12 +1092,12 @@ video.dv-screen { object-fit: cover; }
 .rec__name { font-size: 17px; font-weight: 600; }
 .rec__title { font-size: 15px; color: var(--ink-3); margin-top: 2px; }
 
-/* --facts-gap: the space on both sides of the divider above Experience (button → divider → "Experience"). */
-.about__main { --facts-gap: 72px; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 40px 0; }
+/* --facts-gap: the space on both sides of the dividers (button → divider → "Experience", and above the cards). */
+.about { --facts-gap: 72px; --recs-link-descent: 7.5px; } /* descent: the recs link's 4px bottom padding + its 15px text below the baseline */
 
 /* Indented by the same amount as the Experience list below, so the headline, bio and "Experience" share
    one left edge (which also opens up the space from the recommendations). */
-.bio { display: flex; flex-direction: column; gap: 24px; padding: 0 0 var(--facts-gap) var(--gutter-wide); }
+.bio { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 40px 0 var(--facts-gap) var(--gutter-wide); }
 .bio__title { font-size: 64px; font-weight: 700; letter-spacing: -1.28px; line-height: 1.1; }
 .bio__quote { font-size: 20px; font-weight: 500; line-height: 1.5; }
 .bio__body { font-size: var(--body-size); line-height: 1.65; color: var(--ink-2); }
@@ -1164,7 +1177,14 @@ video.dv-screen { object-fit: cover; }
   .column { width: 100%; }
   /* Below the bio (tablet and phone): the recommendations become a swipeable row that runs to the
      screen edges, snapping card by card, with the next card peeking in. The LinkedIn link sits below. */
-  .about { flex-direction: column-reverse; }
+  /* One column: bio, Experience, the recommendations, then the capability cards close the page. */
+  .about { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .bio { grid-column: 1; grid-row: 1; }
+  .facts { grid-column: 1; grid-row: 2; }
+  .recs { grid-column: 1; grid-row: 3; margin-top: 0; }
+  .recs > .tag { display: inline-flex; }
+  .more-projects--all { grid-column: 1; grid-row: 4; align-self: start; margin: var(--facts-gap) 0 0; padding-bottom: 96px; }
+  .more-projects--all .more-projects__list { flex: none; grid-template-rows: none; }
   .recs { width: 100%; min-width: 0; }
   .recs__track {
     flex-direction: row;
@@ -1207,8 +1227,8 @@ video.dv-screen { object-fit: cover; }
   .split--reverse .split__media { order: 2; }
   .split__text { width: auto; }
   .split__media .placeholder { height: 360px; }
-  .about__main { --facts-gap: 48px; }
-  .bio { padding-left: 0; } /* Experience isn't indented here either */
+  .about { --facts-gap: 48px; }
+  .bio, .more-projects--all { padding-left: 0; padding-right: 0; } /* Experience isn't indented here either */
   .facts { flex-direction: column; gap: 40px; padding: var(--facts-gap) 0 48px; }
 }
 
