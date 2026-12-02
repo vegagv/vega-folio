@@ -1082,7 +1082,9 @@ video.dv-screen { object-fit: cover; }
 /* --facts-gap: the space on both sides of the divider above Experience (button → divider → "Experience"). */
 .about__main { --facts-gap: 72px; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 40px 0; }
 
-.bio { display: flex; flex-direction: column; gap: 24px; padding-bottom: var(--facts-gap); }
+/* Indented by the same amount as the Experience list below, so the headline, bio and "Experience" share
+   one left edge (which also opens up the space from the recommendations). */
+.bio { display: flex; flex-direction: column; gap: 24px; padding: 0 0 var(--facts-gap) var(--gutter-wide); }
 .bio__title { font-size: 64px; font-weight: 700; letter-spacing: -1.28px; line-height: 1.1; }
 .bio__quote { font-size: 20px; font-weight: 500; line-height: 1.5; }
 .bio__body { font-size: var(--body-size); line-height: 1.65; color: var(--ink-2); }
@@ -1206,6 +1208,7 @@ video.dv-screen { object-fit: cover; }
   .split__text { width: auto; }
   .split__media .placeholder { height: 360px; }
   .about__main { --facts-gap: 48px; }
+  .bio { padding-left: 0; } /* Experience isn't indented here either */
   .facts { flex-direction: column; gap: 40px; padding: var(--facts-gap) 0 48px; }
 }
 
