@@ -682,8 +682,12 @@ function wireModalScrollbar(dialog, body) {
   };
 }
 
+// The capability cards that open in the modal: Home's cards, and the About page's "Capabilities at glance"
+// row. ("More projects" cards on project pages and inside the modal still open the full page.)
+const MODAL_CARDS = "a.panel, [data-all-projects] a.more-project";
+
 function wireProjectModal() {
-  const cards = document.querySelectorAll("a.panel");
+  const cards = document.querySelectorAll(MODAL_CARDS);
   if (!cards.length) return;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -798,7 +802,7 @@ function wireProjectModal() {
   });
 
   document.addEventListener("click", (e) => {
-    const card = e.target.closest("a.panel");
+    const card = e.target.closest(MODAL_CARDS);
     if (!card || e.defaultPrevented) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // new tab → full page
     e.preventDefault();
@@ -937,8 +941,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (panels) {
     renderPanels(panels);
     wireCardStack();
-    wireProjectModal();
   }
+
+  // About: all three projects in one row, as the next step after reading about Gabe.
+  const allProjects = document.querySelector("[data-all-projects]");
+  if (allProjects) renderMoreProjects(allProjects, null, (p) => `project.html?p=${p.slug}`, "Capabilities at glance", { asTag: true });
+
+  // Home and About cards open their project in the modal. Wired before wireCardEnter, so the modal
+  // takes the About cards' clicks instead of the full-page card transition.
+  if (panels || allProjects) wireProjectModal();
 
   const brandCards = document.querySelector("[data-brand-cards]");
   if (brandCards) renderBrandCards(brandCards);
@@ -961,10 +972,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const more = document.querySelector("[data-more-projects]");
     if (more) renderMoreProjects(more, project.slug, (p) => `project.html?p=${p.slug}`);
   }
-
-  // About: all three projects in one row at the end, as the next step after reading about Gabe.
-  const allProjects = document.querySelector("[data-all-projects]");
-  if (allProjects) renderMoreProjects(allProjects, null, (p) => `project.html?p=${p.slug}`, "Capabilities at glance", { asTag: true });
 
   if (page === "collection") {
     const brand = brandBySlug(param("brand")) || BRANDS[0];
