@@ -51,73 +51,86 @@
     </header>
 
     <main class="about">
+      <!-- Short excerpts from LinkedIn recommendations; the link below goes to the full text. -->
       <aside class="recs" aria-label="Recommendations">
+        <!-- Section label in the Home "Capabilities at glance" pill style. -->
+        <span class="tag">Recommendations</span>
+        <!-- A column on desktop; a swipeable row (next card peeking) on tablet and phone. -->
+        <div class="recs__track" tabindex="0" aria-label="Recommendations, scroll for more">
         <figure class="rec">
-          <span class="eyebrow">Recommendation</span>
-          <blockquote>“[Short quote from a manager, client or collaborator.]”</blockquote>
+          <blockquote>“Any team would be lucky to have Gabe in their corner.”</blockquote>
           <figcaption>
-            <div class="placeholder" aria-hidden="true">Photo</div>
-            <div><p class="rec__name">[Name]</p><p class="rec__title">[Title, Company]</p></div>
+            <div><p class="rec__name">John Antoniello</p><p class="rec__title">SVP, Executive Creative Director</p></div>
           </figcaption>
         </figure>
         <figure class="rec">
-          <span class="eyebrow">Recommendation</span>
-          <blockquote>“[Short quote from a manager, client or collaborator.]”</blockquote>
+          <blockquote>“He is THE hardest-working member of our team.”</blockquote>
           <figcaption>
-            <div class="placeholder" aria-hidden="true">Photo</div>
-            <div><p class="rec__name">[Name]</p><p class="rec__title">[Title, Company]</p></div>
+            <div><p class="rec__name">Bonnie Bottorf</p><p class="rec__title">VP, Group Creative Director, Razorfish</p></div>
           </figcaption>
         </figure>
         <figure class="rec">
-          <span class="eyebrow">Recommendation</span>
-          <blockquote>“[Short quote from a manager, client or collaborator.]”</blockquote>
+          <blockquote>“Every piece of work Gabe touches has some magic in it.”</blockquote>
           <figcaption>
-            <div class="placeholder" aria-hidden="true">Photo</div>
-            <div><p class="rec__name">[Name]</p><p class="rec__title">[Title, Company]</p></div>
+            <div><p class="rec__name">Gabrielle (Gabby) Prawl</p><p class="rec__title">VP, Group Creative Director</p></div>
           </figcaption>
         </figure>
+        <figure class="rec">
+          <blockquote>“Advertising could use more thinkers like him in leadership roles.”</blockquote>
+          <figcaption>
+            <div><p class="rec__name">Ash Tavassoli</p><p class="rec__title">EVP, Executive Creative Director, West BBDO</p></div>
+          </figcaption>
+        </figure>
+        </div>
+        <a class="recs__more" href="https://www.linkedin.com/in/gabrielvega13/details/recommendations/" target="_blank" rel="noopener">
+          Read more recommendations on LinkedIn <span aria-hidden="true">↗</span>
+        </a>
       </aside>
 
       <div class="about__main">
         <section class="bio">
           <h1 class="bio__title">craftsman + collaborator + catalyst</h1>
           <p class="bio__quote">“It's easier to think big and scale back.”</p>
-          <p class="bio__body">[Paragraph 2: how you work — designer first, director second, and how you lead teams of seasoned creatives.]</p>
-          <p class="bio__body">[Paragraph 3: the brands and projects you've worked on, and what you care about in the work.]</p>
+          <!-- Evergreen on purpose: no employers, brands, years or numbers, so it never needs updating. -->
+          <p class="bio__body">A multicultural background and experiences showed me early on that design is a universal language: a way to help people understand something and feel something at the same time.</p>
+          <p class="bio__body">That's still what I'm chasing. I'm a craftsman who still sweats the details, a collaborator who knows the strongest ideas get sharper every time someone pushes back, and a catalyst who likes putting the first idea on the wall and asking “what if” until the right one shows up.</p>
           <div class="btn-row">
             <a class="btn" data-contact="linkedin" href="#">LinkedIn</a>
           </div>
         </section>
 
-        <section class="facts" aria-label="Experience, focus and education">
-          <div class="facts__col">
+        <section class="facts" aria-label="Experience and capabilities">
+          <div class="facts__col facts__col--wide">
             <h2 class="eyebrow">Experience</h2>
             <ul>
-              <li>[Current role] — HSAD <span>[Years]</span></li>
-              <li>[Role] — NIIT <span>[Years]</span></li>
-              <li>[Art Director — Company] <span>[Years]</span></li>
-              <li>[Designer — Company] <span>[Years]</span></li>
+              <li>Creative Director, DX Team Lead — HS Ad North America <span>2022–Now</span></li>
+              <li>Sr. Designer — Razorfish <span>2020–2022</span></li>
+              <li>Graphic Designer — Coca-Cola Studios <span>2018–2020</span></li>
+              <li>Designer — PureRED <span>2017–2018</span></li>
+              <li>Ad Production Design Lead — NIIT Technologies <span>2015–2017</span></li>
+              <li>Graphic Designer — Morris Media Network <span>2013–2015</span></li>
+              <li>Art Director — Metro Spirit <span>2011–2013</span></li>
+              <li>Graphic Designer — Meybohm Realtors <span>2009–2011</span></li>
             </ul>
           </div>
           <div class="facts__col">
-            <h2 class="eyebrow">Focus areas</h2>
+            <!-- Mirrors the Home "Capabilities at glance" cards: brand, UX / UI and campaigns. -->
+            <h2 class="eyebrow">Capabilities</h2>
             <ul>
-              <li>Creative &amp; art direction</li>
-              <li>UI / UX design</li>
+              <li>Creative direction</li>
+              <li>Brand design</li>
+              <li>UX / UI design</li>
+              <li>Campaigns &amp; social</li>
               <li>AI-assisted research &amp; workflows</li>
               <li>Leading design teams</li>
-            </ul>
-          </div>
-          <div class="facts__col">
-            <h2 class="eyebrow">Education</h2>
-            <ul>
-              <li>[Degree — School]</li>
-              <li>[Certification, optional]</li>
             </ul>
           </div>
         </section>
       </div>
     </main>
+
+    <!-- The three capability projects, as wide cards (filled by site.js), so the page ends on the work. -->
+    <nav class="more-projects more-projects--all" aria-label="Capabilities at glance" data-all-projects></nav>
   </div>
 
   <button class="theme-switch" aria-label="Dark mode" type="button" role="switch" aria-checked="false" data-theme-toggle>

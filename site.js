@@ -4,21 +4,21 @@
 const CONTACT = {
   // TODO: replace with your real contact details.
   email: "hello@example.com",
-  linkedin: "https://www.linkedin.com/",
+  linkedin: "https://www.linkedin.com/in/gabrielvega13/",
 };
 
 // The three "Snapshot" projects shown on the home page (in this order).
-// `title` (optional) is the card headline, else `capability`; `tag` (optional) replaces the brand name on the tag.
-// `image` (optional) fills the Home card; `onDark: true` switches the card's text to white for photos.
+// Cards (Home and "More projects"): the headline is the `capability`; the eyebrow tag is
+// "Company: Project name" (`name`), or just the company until a project has a name.
+// `image` (optional) fills the card; `onDark: true` switches the card's text to white for photos.
 // If an image file is missing, the card simply shows its plain grey background.
 // A project's page content lives in project.html as <template id="case-{slug}">; without one it shows the placeholders.
 const PROJECTS = [
   {
     slug: "brand-identity",
     brand: "coca-cola",
-    capability: "Brand & Identity",
-    title: "Coca-Cola Studios",
-    tag: "Coca-Cola: rebrand exploration",
+    name: "Coca-Cola Studios",
+    capability: "Brand Exploration",
     image: "assets/projects/coca-cola/card.jpg",
     onDark: true,
   },
@@ -26,16 +26,15 @@ const PROJECTS = [
   {
     slug: "campaign",
     brand: "dove",
-    capability: "Campaign",
-    title: "Pass The CROWN",
-    tag: "Dove: purpose campaign",
+    name: "Pass the CROWN",
+    capability: "Purpose Campaign",
     image: "assets/projects/dove/card.jpg",
     tile: true, // the collage repeats down the card instead of being cropped
     onDark: true,
   },
 ];
-const projectTitle = (p) => p.title || p.capability;
-const projectTag = (p) => p.tag || brandBySlug(p.brand).name;
+const projectTitle = (p) => p.capability;
+const projectTag = (p) => (p.name ? `${brandBySlug(p.brand).name}: ${p.name}` : brandBySlug(p.brand).name);
 
 // Brand collections: rows on Home / project pages, cards on Brand Collections, columns on collection pages.
 // `industry` is the tag on the Brand Collections cards.
@@ -191,35 +190,47 @@ function renderBrandCards(el) {
   ).join("");
 }
 
-// "More projects" on a project (page or modal): the other two projects in card order,
-// each named by its card headline. `hrefFor(project)` gives each link's address.
-function renderMoreProjects(el, currentSlug, hrefFor) {
+// A project card's image layer and classes (Home cards and "More projects" cards share them).
+function cardMedia(p) {
+  const media = p.image && p.tile
+    ? `<span class="panel__media panel__media--tile" style="background-image: url('${p.image}')" aria-hidden="true"></span>`
+    : p.image
+    ? `<img class="panel__media" src="${p.image}" alt="" onerror="this.parentElement.classList.remove('panel--media', 'panel--on-dark'); this.remove()">`
+    : "";
+  const classes = `${p.image ? " panel--media" : ""}${p.onDark ? " panel--on-dark" : ""}`;
+  return { media, classes };
+}
+
+// A row of wide project cards, each with its card image, eyebrow and headline as on Home:
+//  - "More projects" on a project (page or modal): the other two, in card order;
+//  - the About page: all three (pass no `currentSlug`, a `heading` and `asTag: true`, so the
+//    heading is the same pill as Home's "Capabilities at glance").
+// `hrefFor(project)` gives each link's address.
+function renderMoreProjects(el, currentSlug, hrefFor, heading = "More projects", { asTag = false } = {}) {
   const others = PROJECTS.filter((p) => p.slug !== currentSlug);
   el.innerHTML = `
-    <h2 class="eyebrow">More projects</h2>
-    <div class="more-projects__list">
+    ${asTag ? `<span class="tag">${esc(heading)}</span>` : `<h2 class="eyebrow">${esc(heading)}</h2>`}
+    <div class="more-projects__list" style="--cards: ${others.length}">
       ${others
-        .map(
-          (p) => `
-        <a class="more-project${PROJECTS.indexOf(p) === 1 ? " more-project--alt" : ""}" href="${hrefFor(p)}" data-project="${p.slug}">
+        .map((p) => {
+          const { media, classes } = cardMedia(p);
+          return `
+        <a class="more-project${PROJECTS.indexOf(p) === 1 ? " more-project--alt" : ""}${classes}" href="${hrefFor(p)}" data-project="${p.slug}">
+          ${media}
           <span class="tag">${esc(projectTag(p))}</span>
           <span class="panel__title">${esc(projectTitle(p))}</span>
           <span class="panel__link">View project →</span>
-        </a>`
-        )
+        </a>`;
+        })
         .join("")}
     </div>`;
 }
 
 function renderPanels(el) {
   el.innerHTML = PROJECTS.map((p) => {
-    const media = p.image && p.tile
-      ? `<span class="panel__media panel__media--tile" style="background-image: url('${p.image}')" aria-hidden="true"></span>`
-      : p.image
-      ? `<img class="panel__media" src="${p.image}" alt="" loading="eager" onerror="this.parentElement.classList.remove('panel--media', 'panel--on-dark'); this.remove()">`
-      : "";
+    const { media, classes } = cardMedia(p);
     return `
-      <a class="panel${p.image ? " panel--media" : ""}${p.onDark ? " panel--on-dark" : ""}" href="project.html?p=${p.slug}">
+      <a class="panel${classes}" href="project.html?p=${p.slug}">
         ${media}
         <span class="tag">${esc(projectTag(p))}</span>
         <h2 class="panel__title">${esc(projectTitle(p))}</h2>
@@ -945,11 +956,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     const idx = Math.max(0, PROJECTS.findIndex((p) => p.slug === param("p")));
     const project = PROJECTS[idx];
     applyCaseTemplate(document, project.slug);
-    fillCaseStudy(brandBySlug(project.brand), `${projectTitle(project)} · ${brandBySlug(project.brand).name}`);
+    fillCaseStudy(brandBySlug(project.brand), `${project.name || projectTitle(project)} · ${brandBySlug(project.brand).name}`);
 
     const more = document.querySelector("[data-more-projects]");
     if (more) renderMoreProjects(more, project.slug, (p) => `project.html?p=${p.slug}`);
   }
+
+  // About: all three projects in one row at the end, as the next step after reading about Gabe.
+  const allProjects = document.querySelector("[data-all-projects]");
+  if (allProjects) renderMoreProjects(allProjects, null, (p) => `project.html?p=${p.slug}`, "Capabilities at glance", { asTag: true });
 
   if (page === "collection") {
     const brand = brandBySlug(param("brand")) || BRANDS[0];
