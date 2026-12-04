@@ -32,12 +32,13 @@
   --body-size: 14px; /* regular body copy, site-wide */
   /* Home "Philosophy & leadership": lavender band, light grey cards, deeper purple quotes. */
   --philo-bg: #dfdfff;
-  --philo-card: #f3ecf7;
+  --philo-card: #fff;
   --philo-line: #dbbbec;
   --philo-accent: #8540ad; /* 4.8:1 on the lavender, 5.5:1 on the cards */
   --philo-body: var(--ink-2);
   --philo-soft: #8540ad;        /* step numbers, stat label */
-  --philo-story-bg: #dfdfff;     /* the story box drops back to the band colour */
+  --philo-story-bg: #eeeeff;     /* a pale lavender fill, no outline */
+  --philo-story-line: transparent;
   --philo-story-ink: var(--ink-2);
 
   color-scheme: light;
@@ -74,6 +75,7 @@
   --philo-soft: #e6b8ff;
   --philo-story-bg: #1c1223; /* the story box drops back to the band colour */
   --philo-story-ink: #e6b8ff;
+  --philo-story-line: var(--philo-line);
 
   color-scheme: dark;
 }
@@ -691,6 +693,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   line-height: 1.45;
   color: var(--philo-story-ink);
   background: var(--philo-story-bg);
+  border-color: var(--philo-story-line);
 }
 
 /* ---------- Brand Collections page ---------- */
