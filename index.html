@@ -33,7 +33,7 @@
 <body data-page="home">
   <div class="page">
     <header class="site-header">
-      <nav class="nav nav--cta-pending nav--sub-pending" aria-label="Main">
+      <nav class="nav nav--cta-pending" aria-label="Main">
         <a class="nav__brand" href="index.html"><span class="nav__brand-name">GABE VEGA</span><span class="nav__brand-title" aria-hidden="true">Designer + Director</span><span class="nav__brand-sub"> | Designer + Director</span></a>
         <button class="nav__burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" data-nav-toggle>
           <span></span><span></span>
@@ -45,7 +45,7 @@
               <a href="collections.html">Brand Collections</a>
               <a href="about.html">About</a>
             </div>
-            <a class="btn btn--solid nav__cta" data-contact="email" href="#">Say Hello</a>
+            <a class="btn btn--solid btn--cta nav__cta" data-contact="email" href="#">Say Hello</a>
           </div>
         </div>
       </nav>
@@ -54,18 +54,22 @@
     <main class="home-main">
       <section class="intro">
         <div class="hero">
-          <h1 class="hero__title" data-sub-anchor>Gabe Vega, designer &amp; director.</h1>
+          <!-- The last word rotates (wireHeadlineRotator in site.js); screen readers get the whole sentence once. -->
+          <h1 class="hero__title">
+            <span class="visually-hidden">I'm a designer who shapes how brands are seen, chosen, trusted and remembered.</span>
+            <span aria-hidden="true">I’m a designer who shapes how brands are <span class="hero__rotator" data-rotator><span class="hero__word" data-state="in">seen.</span><span class="hero__word">chosen.</span><span class="hero__word">trusted.</span><span class="hero__word">remembered.</span></span></span>
+          </h1>
         </div>
 
         <div class="top3">
-          <span class="tag">Capabilities at glance</span>
+          <span class="tag tag--section">Capabilities at glance</span>
           <div class="panels" data-panels></div>
         </div>
       </section>
 
       <section class="philosophy" aria-labelledby="philosophy-title">
         <div class="philosophy__head">
-          <span class="tag">Philosophy &amp; leadership</span>
+          <span class="tag tag--section">Philosophy &amp; leadership</span>
           <h2 class="philosophy__title" id="philosophy-title">Great work comes from knowing where you shine — and who shines where you don’t.</h2>
         </div>
 
@@ -99,7 +103,7 @@
       </section>
 
       <section class="brands" aria-label="Work by brand">
-        <div class="brands__head"><span class="tag">Brand collections</span></div>
+        <div class="brands__head"><span class="tag tag--section">Brand collections</span></div>
         <div class="brand-rows" data-brand-rows></div>
       </section>
     </main>

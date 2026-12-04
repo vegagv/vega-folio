@@ -21,6 +21,10 @@
   --glass: rgba(255, 255, 255, 0.8);
   --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
   --backdrop: rgba(26, 26, 26, 0.55);
+  /* Accent (lavender/purple): the rotating headline word, the current nav item, Say Hello and the
+     section pills. Deeper on white so it reads; --on-accent is text sitting on an accent fill. */
+  --accent: #a44dd3;
+  --on-accent: #fff;
 
   --page-max: 1600px;
   --gutter: 40px;
@@ -51,6 +55,8 @@
   --glass: rgba(34, 34, 34, 0.8);
   --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
   --backdrop: rgba(0, 0, 0, 0.7);
+  --accent: #b181c9;
+  --on-accent: #121212;
 
   color-scheme: dark;
 }
@@ -77,6 +83,8 @@
   --row-current: #b3b3b3;
   --glass: rgba(255, 255, 255, 0.8);
   --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --accent: #9440c2; /* a touch deeper than on white, so small accent text stays readable on #ebebeb */
+  --on-accent: #fff;
   color-scheme: light;
 }
 :root[data-theme="dark"][data-case="campaign"] .status img,
@@ -135,6 +143,8 @@ img { display: block; }
   color: var(--ink-2);
   white-space: nowrap;
 }
+/* Section labels ("Capabilities at glance", "Experience", ...) in the accent; card and project tags stay neutral. */
+.tag--section { color: var(--accent); border-color: var(--accent); }
 
 .btn {
   display: inline-flex;
@@ -152,6 +162,51 @@ img { display: block; }
 
 .btn--solid { background: var(--ink); color: var(--on-ink); border-radius: 30px; }
 .btn--solid:hover { opacity: 0.85; }
+/* Calls to action (Say Hello, LinkedIn): white text on the accent. The fill is #a44dd3 in both themes:
+   white on it is 4.58:1 (passes WCAG AA); on dark mode's lighter lilac it would only be 3.07:1.
+   On hover (mouse/trackpad), "blobs" rise from the bottom one after another and melt together (the SVG
+   goo filter that wireCtaBlobs adds) to fill the button with the text colour; the label swaps to stay
+   readable. Touch screens have no hover, so there the blobs fill while the button is pressed instead. */
+.btn--cta {
+  --cta-bg: #a44dd3;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: #fff;
+  transition: color 0.3s ease 0.1s;
+}
+.btn--cta:hover { background: var(--cta-bg); color: #fff; opacity: 1; }
+.btn__blobs { position: absolute; inset: 0; z-index: -1; filter: url("#gv-goo"); pointer-events: none; }
+.btn__blobs span {
+  position: absolute;
+  top: 2px;
+  width: 25%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateY(150%) scale(1.7);
+  transition: transform 0.45s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.btn__blobs span:nth-child(1) { left: 0; }
+.btn__blobs span:nth-child(2) { left: 25%; transition-delay: 0.07s; }
+.btn__blobs span:nth-child(3) { left: 50%; transition-delay: 0.14s; }
+.btn__blobs span:nth-child(4) { left: 75%; transition-delay: 0.21s; }
+@media (hover: hover) {
+  .btn--cta:hover { color: var(--on-ink); }
+  .btn--cta:hover .btn__blobs span { transform: translateY(0) scale(1.7); }
+}
+@media (hover: none) {
+  .btn--cta:active { color: var(--on-ink); transition-delay: 0s; }
+  .btn--cta:active .btn__blobs span { transform: translateY(0) scale(1.7); transition-duration: 0.25s; }
+  .btn--cta:active .btn__blobs span:nth-child(2) { transition-delay: 0.03s; }
+  .btn--cta:active .btn__blobs span:nth-child(3) { transition-delay: 0.06s; }
+  .btn--cta:active .btn__blobs span:nth-child(4) { transition-delay: 0.09s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn__blobs span { transition-duration: 0s; transition-delay: 0s; }
+}
 
 .btn-row { display: flex; flex-wrap: wrap; gap: 25px; align-items: center; }
 
@@ -184,6 +239,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 }
 
 .nav {
+  transform-origin: 50% 0; /* the open/close spring stretches it down from its top edge */
   pointer-events: auto;
   display: flex;
   flex-wrap: wrap;
@@ -209,8 +265,21 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .nav__right { display: flex; align-items: center; gap: 30px; }
 .nav__links { display: flex; align-items: center; gap: 32px; font-size: 15px; font-weight: 500; }
-.nav__links a:hover,
-.nav__links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
+.nav__links a:not([aria-current="page"]):hover { text-decoration: underline; text-underline-offset: 3px; }
+/* The page you're on keeps the same text colour as the others; a small accent dot beneath it marks it
+   (desktop). Still a working link. */
+.nav__links a[aria-current="page"] { position: relative; }
+.nav__links a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
 
 /* Burger (mobile only) */
 .nav__burger {
@@ -347,31 +416,40 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 }
 .theme-switch__track {
   position: relative;
-  width: 56px;
-  height: 32px;
+  width: 64px;
+  height: 36px;
   flex-shrink: 0;
   border: 1px solid var(--ink);
   border-radius: 999px;
-  transition: background-color 0.2s;
 }
+/* A pill with a round knob (sun or moon). Switching slides the knob to the other end with a springy
+   overshoot, stretching it on the way (see wireThemeSwitch), while the icons spin past each other. */
 .theme-switch__thumb {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--ink);
   color: var(--on-ink);
-  transition: transform 0.2s ease;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.theme-switch__thumb svg { width: 14px; height: 14px; }
-.theme-switch__thumb .icon-moon { display: none; }
-.theme-switch[aria-checked="true"] .theme-switch__thumb { transform: translateX(24px); }
-.theme-switch[aria-checked="true"] .icon-sun { display: none; }
-.theme-switch[aria-checked="true"] .icon-moon { display: block; }
+.theme-switch__thumb svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 15px;
+  height: 15px;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+}
+.theme-switch__thumb .icon-moon { opacity: 0; transform: rotate(-120deg) scale(0.6); }
+.theme-switch[aria-checked="true"] .theme-switch__thumb { transform: translateX(28px); }
+.theme-switch[aria-checked="true"] .icon-sun { opacity: 0; transform: rotate(120deg) scale(0.6); }
+.theme-switch[aria-checked="true"] .icon-moon { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch__thumb, .theme-switch__thumb svg { transition-duration: 0s; }
+}
 
 /* ---------- Home: hero + top 3 ---------- */
 
@@ -400,10 +478,31 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 }
 
 .hero__title {
-  font-size: 60px;
+  font-size: 52px; /* so the longest rotating word ("remembered.") fits the 342px hero column on desktop */
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -1.2px;
+}
+
+/* "I’m a designer who shapes how brands are ___": the last word rotates. All the words sit in one grid cell, so the space is
+   always as wide as the longest ("remembered.") and the line never jumps. Each word rolls up and out as
+   the next rolls up from below, the same motion as the mobile name/title swap in the nav. */
+.hero__rotator {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
+}
+.hero__word {
+  color: var(--accent);
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.6s ease;
+}
+.hero__word[data-state="in"] { opacity: 1; transform: none; }
+.hero__word[data-state="out"] { opacity: 0; transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) {
+  .hero__word { transition: none; }
 }
 
 .top3 {
@@ -1348,8 +1447,18 @@ video.dv-screen { object-fit: cover; }
     font-weight: 600;
   }
   .nav__links a { padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .nav__links a[aria-current="page"] { text-decoration: none; }
-  .nav__links a[aria-current="page"]::after { content: " •"; }
+  /* Mobile menu: instead of the dot, a circled "‹" right after the page name, pointing back at it. */
+  .nav__links a[aria-current="page"] { display: flex; align-items: center; gap: 12px; }
+  .nav__links a[aria-current="page"]::after {
+    position: static;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 0;
+    transform: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10.5'/%3E%3Cpath d='M13.5 8l-4 4 4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10.5'/%3E%3Cpath d='M13.5 8l-4 4 4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
 
   .theme-switch { right: 16px; bottom: 16px; }
 
@@ -1357,20 +1466,24 @@ video.dv-screen { object-fit: cover; }
   /* Inside the mobile menu, Say Hello is always offered. */
   .nav--cta-pending .nav__cta:not(.is-visible) { max-width: none; padding: 16px 22px; margin: 4px 16px 16px 0; pointer-events: auto; }
 
-  /* Staggered reveal: each item fades in where it sits, inside the menu, after the one above it. */
+  /* Staggered reveal: each item fades in where it sits, inside the menu, after the one above it, dropping
+     the last few pixels on a springy curve (a slight overshoot, like the light/dark knob). */
   .nav .nav__menu .nav__links a,
   .nav .nav__menu .nav__cta {
     opacity: 0;
-    transition: opacity 0.15s ease;
+    transform: translateY(-10px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
   }
   .nav.is-open .nav__menu .nav__links a,
   .nav.is-open .nav__menu .nav__cta {
     opacity: 1;
-    transition: opacity 0.4s ease;
+    transform: none;
+    transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .nav.is-open .nav__menu .nav__links a:nth-child(1) { transition-delay: 0.15s; }
-  .nav.is-open .nav__menu .nav__links a:nth-child(2) { transition-delay: 0.25s; }
-  .nav.is-open .nav__menu .nav__cta { transition-delay: 0.35s; }
+  .nav.is-open .nav__menu .nav__links a:nth-child(2) { transition-delay: 0.22s; }
+  .nav.is-open .nav__menu .nav__links a:nth-child(3) { transition-delay: 0.29s; }
+  .nav.is-open .nav__menu .nav__cta { transition-delay: 0.36s; }
 }
 
 /* ---------- Project modal (Home "Capabilities at glance" cards) ---------- */

@@ -209,7 +209,7 @@ function cardMedia(p) {
 function renderMoreProjects(el, currentSlug, hrefFor, heading = "More projects", { asTag = false } = {}) {
   const others = PROJECTS.filter((p) => p.slug !== currentSlug);
   el.innerHTML = `
-    ${asTag ? `<span class="tag">${esc(heading)}</span>` : `<h2 class="eyebrow">${esc(heading)}</h2>`}
+    ${asTag ? `<span class="tag tag--section">${esc(heading)}</span>` : `<h2 class="eyebrow">${esc(heading)}</h2>`}
     <div class="more-projects__list" style="--cards: ${others.length}">
       ${others
         .map((p) => {
@@ -252,10 +252,25 @@ function wireNav() {
   const toggle = nav && nav.querySelector("[data-nav-toggle]");
   if (!toggle) return;
 
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // As the menu finishes opening or closing, the nav pill springs like the light/dark knob landing:
+  // opening stretches it a touch taller then settles; closing squashes it then springs back.
+  const spring = (open) => {
+    if (reduceMotion.matches) return;
+    nav.animate(
+      open
+        ? [{ transform: "none" }, { transform: "scale(0.99, 1.04)", offset: 0.35 }, { transform: "scale(1.005, 0.985)", offset: 0.7 }, { transform: "none" }]
+        : [{ transform: "none" }, { transform: "scale(1.02, 0.94)", offset: 0.35 }, { transform: "scale(0.995, 1.02)", offset: 0.7 }, { transform: "none" }],
+      { duration: 480, delay: open ? 380 : 340, easing: "ease-out" }
+    );
+  };
+
   const setOpen = (open) => {
+    if (nav.classList.contains("is-open") === open) return;
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    spring(open);
   };
 
   toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
@@ -339,6 +354,50 @@ function wireCardStack() {
   addEventListener("resize", onScroll);
   mobile.addEventListener("change", update);
   update();
+}
+
+// Home headline: "I’m a designer who shapes how brands are ___" cycles seen → chosen → trusted → remembered, every 2.5s.
+// Visitors who reduce motion keep the first word; screen readers read the full sentence (in the HTML).
+function wireHeadlineRotator() {
+  const rotator = document.querySelector("[data-rotator]");
+  if (!rotator) return;
+  const words = [...rotator.children];
+  if (words.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let i = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    const leaving = words[i];
+    i = (i + 1) % words.length;
+    const entering = words[i];
+    entering.dataset.state = "below";
+    void entering.offsetWidth; // commit the "below" position before animating in
+    entering.dataset.state = "in";
+    leaving.dataset.state = "out";
+    // Once it has rolled out the top, park it back below, ready for its next turn.
+    setTimeout(() => { if (words[i] !== leaving) delete leaving.dataset.state; }, 650);
+  }, 2500);
+}
+
+// Calls to action (.btn--cta): add the four hover blobs, and once per page the SVG "goo" filter that
+// blurs them together and sharpens the result into one liquid shape (see .btn__blobs in styles.css).
+function wireCtaBlobs() {
+  const ctas = document.querySelectorAll(".btn--cta");
+  if (!ctas.length) return;
+  if (!document.getElementById("gv-goo")) {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="gv-goo">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+        </filter>
+      </svg>`
+    );
+  }
+  ctas.forEach((cta) => {
+    if (cta.querySelector(".btn__blobs")) return;
+    cta.insertAdjacentHTML("beforeend", `<span class="btn__blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></span>`);
+  });
 }
 
 // Mobile: swap "GABE VEGA" and "Designer + Director" in the nav every 6 seconds.
@@ -837,8 +896,11 @@ function revealPage() {
   if (!root.classList.contains("will-reveal")) return 0;
   let lastDelay = 0;
   const selector = REVEAL_BLOCKS[document.body.dataset.page];
+  // When the Home hero intro plays (playHeroIntro), it brings in the headline and cards itself.
+  const skipHero = root.classList.contains("hero-intro");
   if (selector) {
     const blocks = [...document.querySelectorAll(selector)]
+      .filter((el) => !(skipHero && el.closest(".intro")))
       .map((el) => {
         const r = el.getBoundingClientRect();
         // The hero row (name + cards) reads as one line: left to right, so the name comes first.
@@ -856,6 +918,71 @@ function revealPage() {
   }
   root.classList.add("reveal-ready");
   return lastDelay + 0.8; // 0.8s = the fade length in .reveal-item
+}
+
+// Home, desktop: the hero's entrance, like a bungee cord. The three capability cards arrive stacked from
+// off-screen right and slow as they near the left margin (the cord stretching), stopping short of it.
+// Then they're pulled back to the right, picking up speed before easing into their row with a slight
+// overshoot, fanning out as they go. The headline is uncovered left to right as they pull away, and
+// the pill fades in last. Tablet, phone, reduced motion, a shared #project link or arriving through a
+// card transition all skip it and keep the normal fade-in. Call before revealPage(), which then leaves
+// the hero alone.
+const HERO_INTRO_MS = 1800;
+const HERO_STACK_PEEK = 14; // px each card behind the top one sticks out while stacked
+const HERO_SLACK = 56; // how far short of the left margin the stack stops before being pulled back
+
+function playHeroIntro() {
+  const root = document.documentElement;
+  const intro = document.querySelector(".intro");
+  const title = intro && intro.querySelector(".hero__title");
+  const tag = intro && intro.querySelector(".top3 > .tag");
+  const cards = intro ? [...intro.querySelectorAll(".panel")] : [];
+  if (!title || cards.length < 2) return false;
+  if (!matchMedia("(min-width: 1281px)").matches) return false; // headline and cards side by side
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (location.hash || root.classList.contains("is-entering")) return false;
+
+  root.classList.add("hero-intro");
+  const margin = parseFloat(getComputedStyle(root).getPropertyValue("--gutter")) || 40;
+  const D = HERO_INTRO_MS;
+  const REACH = 0.42; // share of the run spent travelling in, until the cord is fully stretched
+
+  root.style.overflowX = "clip"; // cards travelling in from off-screen mustn't add a scrollbar
+  const runs = cards.map((card, i) => {
+    const left = card.getBoundingClientRect().left;
+    const nearMargin = margin + HERO_SLACK + i * HERO_STACK_PEEK - left; // stacked, just short of the margin
+    const offScreen = innerWidth + 40 + i * HERO_STACK_PEEK - left; // stacked beyond the right edge
+    card.style.position = "relative";
+    card.style.zIndex = String(cards.length - i); // the first card on top of the stack
+    return card.animate(
+      [
+        // In: fast at first, then slowing right down as the cord stretches.
+        { transform: `translateX(${offScreen}px)`, easing: "cubic-bezier(0.25, 0.85, 0.35, 1)" },
+        // Pulled back: a slow start, speeding up, then easing into place with a slight overshoot.
+        { offset: REACH, transform: `translateX(${nearMargin}px)`, easing: "cubic-bezier(0.55, 0, 0.3, 1.12)" },
+        { transform: "translateX(0)" }, // back out to its own place: the stack fans out
+      ],
+      { duration: D, fill: "backwards" }
+    ).finished;
+  });
+
+  // The headline is uncovered from the left as the cards pull away to the right.
+  const titleRun = title.animate(
+    [{ clipPath: "inset(-10% 100% -10% 0)" }, { clipPath: "inset(-10% 0 -10% 0)" }],
+    { duration: D * 0.42, delay: D * (REACH + 0.08), easing: "cubic-bezier(0.45, 0, 0.2, 1)", fill: "backwards" }
+  ).finished;
+  const tagRun = tag
+    ? tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: D * 0.8, easing: "ease", fill: "backwards" }).finished
+    : Promise.resolve();
+
+  Promise.all([...runs, titleRun, tagRun]).finally(() => {
+    root.style.overflowX = "";
+    cards.forEach((card) => {
+      card.style.position = "";
+      card.style.zIndex = "";
+    });
+  });
+  return true;
 }
 
 // The nav's "Say Hello" arrives last in the nav, with its squash-and-stretch entrance.
@@ -894,11 +1021,20 @@ function wireThemeSwitch() {
   const switches = document.querySelectorAll("[data-theme-toggle]");
   const sync = () => switches.forEach((s) => s.setAttribute("aria-checked", String(root.dataset.theme === "dark")));
 
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   switches.forEach((s) =>
     s.addEventListener("click", () => {
       root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("gv-theme", root.dataset.theme); } catch (e) {}
       sync();
+      // The knob stretches as it slides across, then squashes and springs back round when it lands.
+      const thumb = s.querySelector(".theme-switch__thumb");
+      if (thumb && !reduceMotion.matches) {
+        thumb.animate(
+          [{ scale: "1 1" }, { scale: "1.3 0.88", offset: 0.35 }, { scale: "0.94 1.06", offset: 0.7 }, { scale: "1 1" }],
+          { duration: 550, easing: "ease-out" }
+        );
+      }
     })
   );
   sync();
@@ -919,6 +1055,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   wireBackButton();
   wireNavReveals();
   wireBrandSwap();
+  wireHeadlineRotator();
+  wireCtaBlobs();
   wireThemeSwitch();
 
   // A locked collection page stays hidden (see .is-gated in styles.css) until the password is entered.
@@ -980,6 +1118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (rows) renderBrandRows(rows, brand.slug);
   }
 
+  if (document.body.dataset.page === "home") playHeroIntro();
   revealPage();
   // Say Hello is the last thing to arrive in the nav: a beat after the nav itself, independent of the
   // page's fade-in. After a card transition it waits for the card colour (which covers the nav) to clear.
